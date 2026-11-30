@@ -1,4 +1,6 @@
 import Image from 'next/image'
+import Link from 'next/link'
+import { ArrowRight } from 'lucide-react'
 import React from 'react'
 import Container from './Container'
 import SocialLinksRow from './SocialLinks'
@@ -22,7 +24,14 @@ function dogImageUrl(about: HomeAbout): string | null {
   }
 }
 
-const AboutAs = ({ about = DEFAULT_ABOUT, social }: { about?: HomeAbout; social?: SocialLinks | null }) => {
+type Props = {
+  about?: HomeAbout
+  social?: SocialLinks | null
+  /** Przycisk „Masz pytanie? Napisz do nas” → /kontakt. Strona kontaktu go wyłącza (prowadziłby tam, gdzie klient już jest). */
+  showContactCta?: boolean
+}
+
+const AboutAs = ({ about = DEFAULT_ABOUT, social, showContactCta = true }: Props) => {
   const paragraphs = aboutParagraphs(about.text)
   const dogUrl = dogImageUrl(about)
   const showDog = Boolean(dogUrl)
@@ -55,6 +64,19 @@ const AboutAs = ({ about = DEFAULT_ABOUT, social }: { about?: HomeAbout; social?
                             </p>
                           ))}
                       </div>
+                  </div>
+                )}
+
+                {showContactCta && (
+                  <div className='font-poppins sm:mx-12 mx-7 mt-8 flex flex-col items-center gap-3 text-center'>
+                      <p className='text-black text-[clamp(14px,1.4vw,18px)]'>Nie wiesz, co wybrać dla swojego psa? Chętnie doradzimy.</p>
+                      <Link
+                        href='/kontakt'
+                        className='group inline-flex items-center gap-2 rounded-full bg-fancy-black px-7 py-3 text-[clamp(14px,1.3vw,16px)] font-medium text-white transition-colors hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 focus-visible:ring-offset-main'
+                      >
+                        Masz pytanie? Napisz do nas
+                        <ArrowRight className='size-4 text-white/60 transition-transform group-hover:translate-x-[2px]' aria-hidden />
+                      </Link>
                   </div>
                 )}
 

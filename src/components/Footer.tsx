@@ -27,9 +27,10 @@ const Footer = ({className}:{className?:string}) => {
             <Container id='footer' className={cn("sm:px-10 px-7 py-8 w-full",className)}>
             <div style={{gridArea:"short-info"}} className='space-y-2 flex flex-col max-1md:flex-row 1md:space-x-0 space-x-8 max-sm:mb-5'>
                 <div className='flex flex-col max-1md:flex-row max-sm:flex-col 1md:space-x-0 space-x-8 max-sm:space-y-2'>
-                    <Link href="/#latest-offers" className='text-main font-medium text-[clamp(14px,1.6vw,18px)] hover:opacity-70 transition-opacity text-nowrap'>Sprawdź najnowsze oferty</Link>
-                    <Link href="/#newsletterContainer" className='text-white font-medium text-[clamp(14px,1.6vw,18px)] hover:opacity-70 transition-opacity text-nowrap'>Przejdź do newslettera</Link>
-                    <Link href="/kontakt" className='text-white font-medium text-[clamp(14px,1.6vw,18px)] hover:opacity-70 transition-opacity text-nowrap'>Kontakt</Link>
+                    {/* Dwa linki, nie więcej. `w-fit self-start` — w kolumnie flex link
+                        rozciągał się na całą szerokość i kursor łapał pusty obszar. */}
+                    <Link href="/#newsletterContainer" className='w-fit self-start text-main font-medium text-[clamp(14px,1.6vw,18px)] hover:opacity-70 transition-opacity text-nowrap'>Przejdź do newslettera</Link>
+                    <Link href="/kontakt" className='w-fit self-start text-white font-medium text-[clamp(14px,1.6vw,18px)] hover:opacity-70 transition-opacity text-nowrap'>Kontakt</Link>
                 </div>
                 {/* Funkcja odstąpienia od umowy musi być stale i łatwo dostępna (dyrektywa (UE) 2023/2673). */}
                 <div className='w-full flex max-1md:justify-end items-start'>

@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Mail, MapPin, Phone } from "lucide-react";
+import AboutAs from "@/components/AboutAs";
 import Container from "@/components/Container";
 import ContactForm from "@/components/contact/ContactForm";
 import { Paw_Filled } from "@/components/ui/paw";
 import { jsonLdScript, pageMetadata } from "@/lib/seo/metadata";
 import { CONTACT_PATH } from "@/lib/contact";
+import { getHomeLayout } from "@/lib/homeLayout.server";
+import { getShopSettings } from "@/lib/shopSettings.server";
 import { SELLER, SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/site";
 
 /*
@@ -24,7 +27,10 @@ export const metadata: Metadata = pageMetadata({
 const card = "flex items-start gap-4 rounded-[30px] border border-[#E8E8E8] bg-white p-5 sm:p-6";
 const iconWrap = "flex size-11 shrink-0 items-center justify-center rounded-full bg-[#e2f3f0] text-[#6EB0A6]";
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  // Sekcja „O nas” na dole — ta sama treść co na stronie głównej (panel:
+  // Marketing → Strona główna → „O nas”) i te same linki social.
+  const [homeLayout, shopSettings] = await Promise.all([getHomeLayout(), getShopSettings()]);
   const phoneHref = SELLER.phone ? `tel:${SELLER.phone.replace(/[^\d+]/g, "")}` : null;
 
   // Dane kontaktowe dla Google (ContactPage + punkt kontaktu sklepu).
@@ -52,6 +58,7 @@ export default function ContactPage() {
   };
 
   return (
+    <>
     <Container className="lg:mt-10 md:mt-7 sm:mt-10 mt-7 md:px-10 sm:px-8 px-6 mb-20 max-w-[1100px] font-poppins">
       <script {...jsonLdScript(jsonLd)} />
       <header className="max-w-[720px]">
@@ -110,5 +117,7 @@ export default function ContactPage() {
         <ContactForm privacyHref="/centrum-pomocy/polityka-prywatnosci" adminName={SELLER.name || undefined} />
       </div>
     </Container>
+    <AboutAs about={homeLayout.about} social={shopSettings.social} showContactCta={false} />
+    </>
   );
 }
