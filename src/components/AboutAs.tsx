@@ -7,6 +7,7 @@ import SocialLinksRow from './SocialLinks'
 import { DEFAULT_ABOUT, aboutParagraphs, type HomeAbout } from '@/lib/homeLayout'
 import type { SocialLinks } from '@/lib/shopSettings'
 import { urlFor } from '@/sanity/lib/image'
+import { cn } from '@/lib/utils'
 
 /*
  * Sekcja „O nas” na stronie głównej. Treść (tekst, piesek, zdjęcie) ustawia
@@ -29,16 +30,18 @@ type Props = {
   social?: SocialLinks | null
   /** Przycisk „Masz pytanie? Napisz do nas” → /kontakt. Strona kontaktu go wyłącza (prowadziłby tam, gdzie klient już jest). */
   showContactCta?: boolean
+  /** Tło nad miętowym łukiem. Domyślnie beż strony głównej; na stronach z tłem w kropki (`patern`) — `bg-transparent`. */
+  className?: string
 }
 
-const AboutAs = ({ about = DEFAULT_ABOUT, social, showContactCta = true }: Props) => {
+const AboutAs = ({ about = DEFAULT_ABOUT, social, showContactCta = true, className }: Props) => {
   const paragraphs = aboutParagraphs(about.text)
   const dogUrl = dogImageUrl(about)
   const showDog = Boolean(dogUrl)
   const showSocial = about.showSocial && social
 
   return (
-    <section aria-labelledby='about-heading' className='w-full h-auto min-h-[500px] pt-10 bg-[#edece5] '>
+    <section aria-labelledby='about-heading' className={cn('w-full h-auto min-h-[500px] pt-10 bg-[#edece5]', className)}>
         <h2 id='about-heading' className='sr-only'>O nas</h2>
         <div className='relative w-full flex justify-center pt-12'>
             <Image src="/about-as.png" alt="" className='w-[clamp(300px,20vw,450px)] relative z-[2]' width={450} height={315}/>

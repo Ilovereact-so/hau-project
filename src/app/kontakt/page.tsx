@@ -117,7 +117,7 @@ export default async function ContactPage() {
         <ContactForm privacyHref="/centrum-pomocy/polityka-prywatnosci" adminName={SELLER.name || undefined} />
       </div>
     </Container>
-    <AboutAs about={homeLayout.about} social={shopSettings.social} showContactCta={false} />
+    <AboutAs about={homeLayout.about} social={shopSettings.social} showContactCta={false} className="bg-transparent" />
     </>
   );
 }
