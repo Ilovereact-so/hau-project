@@ -175,7 +175,7 @@ async function moreHrefFor(section: HomeProductsSection, fetcher: Fetcher): Prom
     slug = (await fetcher<string | null>(`*[_id == $id][0].slug.current`, { id: section.ref.id }).catch(() => null)) ?? slug
   }
   if (!slug) return null
-  return section.source === 'collection' ? `/kolekcje/${slug}` : `/subcategory/${slug}`
+  return section.source === 'collection' ? `/kolekcje/${slug}` : `/podkategoria/${slug}`
 }
 
 export async function resolveProductsSection(

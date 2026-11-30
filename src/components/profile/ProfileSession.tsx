@@ -27,4 +27,4 @@ export function useProfileIsGuest(): boolean {
 }
 
 /** Ścieżki profilu dostępne bez logowania. */
-export const GUEST_PROFILE_PATHS = ['/profile/wishlist'] as const
+export const GUEST_PROFILE_PATHS = ['/profil/ulubione'] as const

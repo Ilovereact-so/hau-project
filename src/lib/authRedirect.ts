@@ -4,7 +4,12 @@
 const STORAGE_KEY = 'hau:post-auth-redirect'
 
 // Ścieżki, na które nie ma sensu wracać po zalogowaniu.
-const AUTH_PATHS = ['/sign-in', '/sign-up', '/sso-callback', '/verify-email', '/reset-password']
+// Stare angielskie adresy zostają na liście: przekierowują na polskie
+// (next.config.ts), więc powrót na nie po zalogowaniu też byłby pętlą.
+const AUTH_PATHS = [
+  '/logowanie', '/rejestracja', '/sso-callback', '/weryfikacja-email', '/resetowanie-hasla',
+  '/sign-in', '/sign-up', '/verify-email', '/reset-password',
+]
 
 /**
  * Zwraca bezpieczną ścieżkę względną (`/a/b?x=1#y`) albo null.
@@ -31,7 +36,7 @@ export function currentPath(): string {
   return `${pathname}${search}${hash}`
 }
 
-/** `redirect_url` z paska adresu (strony /sign-in, /sign-up). */
+/** `redirect_url` z paska adresu (strony /logowanie, /rejestracja). */
 export function redirectFromQuery(): string | null {
   if (typeof window === 'undefined') return null
   return sanitizeRedirect(new URLSearchParams(window.location.search).get('redirect_url'))

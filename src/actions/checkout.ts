@@ -334,9 +334,9 @@ export async function checkout(input: CheckoutInput): Promise<CheckoutResult> {
   // ── initiate payment ──────────────────────────────────────────────────────
   // UWAGA: koszyk czyścimy dopiero po udanym starcie płatności — gdy start
   // się nie uda (np. błąd bramki), klient musi mieć do czego wrócić.
-  // /orders/[id] sam kieruje zalogowanego do profilu, a gościa na stronę
+  // /zamowienia/[id] sam kieruje zalogowanego do profilu, a gościa na stronę
   // zamówienia gościa (ciasteczko guest_id + podpisany link).
-  const urlReturn = `${APP_URL}/orders/${orderId}?payment=success`
+  const urlReturn = `${APP_URL}/zamowienia/${orderId}?payment=success`
   const urlStatus = `${APP_URL}/api/webhooks/${input.paymentMethod}`
 
   const result = await initiatePayment({
@@ -459,7 +459,7 @@ async function initiatePayment(
   // Za pobraniem: zamówienie jest wiążące od razu, więc stan zdejmujemy teraz
   // (po odpowiedzi — klient nie czeka; awarie dogrywa zadanie cykliczne).
   after(() => deductStockQuietly(orderId, 'cod'))
-  return { ok: true, redirectUrl: `${APP_URL}/orders/${orderId}?payment=cod` }
+  return { ok: true, redirectUrl: `${APP_URL}/zamowienia/${orderId}?payment=cod` }
 }
 
 // ─── ponowna płatność za istniejące zamówienie ────────────────────────────────
@@ -565,7 +565,7 @@ export async function payExistingOrder(
     orderId,
     sessionId:   orderId,
     totalCents:  order.totalCents,
-    urlReturn:   `${APP_URL}/orders/${orderId}?payment=success`,
+    urlReturn:   `${APP_URL}/zamowienia/${orderId}?payment=success`,
     urlStatus:   `${APP_URL}/api/webhooks/autopay`,
     validUntil:  deadline,
     accessToken: access === 'token' ? accessToken : undefined,

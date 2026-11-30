@@ -86,7 +86,7 @@ export async function upsertSavedAddress(address: SavedAddress): Promise<void> {
   }
 }
 
-// ─── edycja z profilu (/profile/account) ──────────────────────────────────────
+// ─── edycja z profilu (/profil/konto) ──────────────────────────────────────
 
 export type ProfileAddressSection = 'contact' | 'address'
 

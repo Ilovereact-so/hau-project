@@ -34,7 +34,7 @@ type Props ={
     // odblokowuje scroll). Wywoływane przez X i przez kliknięcie poza search.
     onClose?: VoidFunction;
     // Zamknięcie po ZATWIERDZENIU wyszukiwania, gdy zaraz nastąpi nawigacja na
-    // /search. Osobne od onClose, bo onClose (closeSearchBar) robi history.back(),
+    // /szukaj. Osobne od onClose, bo onClose (closeSearchBar) robi history.back(),
     // co cofałoby dopiero co wypchniętą trasę — patrz komentarz przy
     // dismissSearchForNavigation w NavRMenu.tsx.
     onCommitSearch?: VoidFunction;
@@ -76,7 +76,7 @@ const SearchBarContext = ({mode, isChangeMode, mobile, showSearchBar, focusChang
     // wyszukiwania (ProductSearchResult, ma tablicę `variants`, ale nigdy nie ma
     // variantKey). Bez tego fallbacku klik w wynik wyszukiwania zapisywał
     // variantKey === undefined, więc link w karcie ("Ostatnio oglądane") lądował
-    // jako /product/slug?variant=undefined. Domyślnie bierzemy _key wariantu [0].
+    // jako /produkt/slug?variant=undefined. Domyślnie bierzemy _key wariantu [0].
     const handleProductClick = (product: RecentProduct & { variants?: Array<{ _key: string; price: number }> }) => {
         const { variants, ...rest } = product;
         const variantKey = product.variantKey ?? variants?.[0]?._key;
@@ -99,7 +99,7 @@ const SearchBarContext = ({mode, isChangeMode, mobile, showSearchBar, focusChang
         onClose?.();
     };
 
-    // Realne wyszukiwanie — commit frazy i przejście na /search. Trzy triggery
+    // Realne wyszukiwanie — commit frazy i przejście na /szukaj. Trzy triggery
     // (Enter w inpucie, "zatwierdź" na klawiaturze mobilnej, klik w ikonę lupy)
     // celowo idą przez jeden natywny mechanizm: <form onSubmit>. Input ma
     // type="search", więc akcja "Szukaj"/"Idź" na wirtualnej klawiaturze mobilnej
@@ -108,7 +108,7 @@ const SearchBarContext = ({mode, isChangeMode, mobile, showSearchBar, focusChang
     // w tym samym formularzu, więc klik w nią robi dokładnie to samo co Enter.
     // q= w URL to ten sam wzorzec co "price" w SubcategoryFilterContainer —
     // zarezerwowany klucz specjalny, nie kolidujący z kluczami filtrów (te
-    // pochodzą z Sanity Studio, patrz parseFiltersFromSearchParams na /search).
+    // pochodzą z Sanity Studio, patrz parseFiltersFromSearchParams na /szukaj).
     // Jedno miejsce wykonania wyszukiwania — używane przez submit formularza
     // (Enter / lupa / "Szukaj" na klawiaturze mobilnej). NIE przez klik w chip
     // podpowiedzi — ten ma WPISAĆ frazę w input, a nie nawigować (handleTermClick).
@@ -119,18 +119,18 @@ const SearchBarContext = ({mode, isChangeMode, mobile, showSearchBar, focusChang
         if (trimmed.length < 2) return;
         addTerm(trimmed);
         // Kolejność ma znaczenie: najpierw czyścimy input i zdejmujemy "#search"
-        // (replaceState na BIEŻĄCYM wpisie), a dopiero potem push na /search.
+        // (replaceState na BIEŻĄCYM wpisie), a dopiero potem push na /szukaj.
         // Odwrotnie — albo gdyby zamiast onCommitSearch poleciało handleClose()
         // (czyli history.back()) — nawigacja byłaby natychmiast cofana i user
         // zostawałby na tej samej stronie.
         handleChange("");
         onCommitSearch?.();
-        router.push(`/search?q=${encodeURIComponent(trimmed)}`);
+        router.push(`/szukaj?q=${encodeURIComponent(trimmed)}`);
     };
 
     // Klik w chip "Ostatnio wyszukiwane"/"Popularne" — fraza ma WPAŚĆ do inputa
     // (panel zostaje otwarty, live-wyniki pojawiają się jak przy normalnym pisaniu),
-    // a nie od razu nawigować na /search. Wcześniej podpięte było tu commitSearch,
+    // a nie od razu nawigować na /szukaj. Wcześniej podpięte było tu commitSearch,
     // które robi handleChange("") — czyli czyściło input, stąd klik w frazę
     // nigdy nie umieszczał jej w polu wyszukiwania.
     const handleTermClick = (term: string) => {
@@ -155,7 +155,7 @@ const SearchBarContext = ({mode, isChangeMode, mobile, showSearchBar, focusChang
     };
 
     // Podpowiedzi = podkategorie trafionych produktów („Kategoria / Typ” + liczba),
-    // każda prowadzi na swoją listę produktów (/subcategory/[slug]).
+    // każda prowadzi na swoją listę produktów (/podkategoria/[slug]).
     const suggestions: Suggestion[] = []
     for (const item of results) {
         const slug = item.type?.slug
@@ -303,8 +303,8 @@ const ProductCard = ({ product, mode, onClick }: { product: RecentProduct & { va
         { preferRegistryPrice: !product.variants },
     );
     const href = effectiveVariantKey
-        ? `/product/${product?.slug}?variant=${effectiveVariantKey}`
-        : `/product/${product?.slug}`;
+        ? `/produkt/${product?.slug}?variant=${effectiveVariantKey}`
+        : `/produkt/${product?.slug}`;
     // Nawigację bierzemy na siebie zamiast polegać na wbudowanym zachowaniu
     // next/link: obok kliknięcia w karcie lecą side-effects (zapis do historii,
     // czyszczenie inputa, zamykanie panelu), a klik musi jeszcze nie bąbelkować
@@ -486,7 +486,7 @@ const Context = ({loading, mode, mobile, showSearchBar, results, query, suggesti
                                             }`}>Podpowiedzi wyszukiwania:</p>
                                             <div className='flex flex-col mt-2 px-4 w-full 2md:text-nowrap 2md:space-y-1 space-y-2'>
                                                 {suggestions.map((suggestion) => {
-                                                    const href = `/subcategory/${encodeURIComponent(suggestion.slug)}`
+                                                    const href = `/podkategoria/${encodeURIComponent(suggestion.slug)}`
                                                     return (
                                                         <Link
                                                             key={suggestion.slug}

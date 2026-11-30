@@ -18,7 +18,7 @@ import {
 } from '@/lib/withdrawals'
 
 /*
- * Złożenie oświadczenia o odstąpieniu od umowy (formularz /help/odstapienie-od-umowy).
+ * Złożenie oświadczenia o odstąpieniu od umowy (formularz /centrum-pomocy/odstapienie-od-umowy).
  *
  * Oświadczenie przyjmujemy ZAWSZE, gdy formularz jest poprawnie wypełniony —
  * także gdy numer zamówienia nie pasuje do bazy (literówka nie może odebrać
@@ -95,7 +95,7 @@ async function sendConfirmations(input: WithdrawalInput, submittedAt: Date, matc
           RETURN_COST_NOTE,
         { size: 14 },
       ),
-      emailButton(absoluteUrl('/help/zwroty-i-reklamacje'), 'Zwroty i reklamacje', { secondary: true }),
+      emailButton(absoluteUrl('/centrum-pomocy/zwroty-i-reklamacje'), 'Zwroty i reklamacje', { secondary: true }),
     ].join('\n'),
     footer: 'Masz pytania? Odpowiedz na tę wiadomość — chętnie pomożemy.',
   })

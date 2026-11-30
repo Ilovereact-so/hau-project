@@ -4,7 +4,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { STEPS, type Step } from '@/app/(client)/checkout/_components/utils'
+import { STEPS, type Step } from '@/app/(client)/kasa/_components/utils'
 
 export default function CheckoutNavbar({
   step,

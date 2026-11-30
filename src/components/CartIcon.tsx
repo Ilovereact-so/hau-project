@@ -173,7 +173,7 @@ const CartIcon = ({ mode }: Props) => {
                             
 
                             <FreeShippingProgress settings={shopSettings} subtotal={cartSubtotal} compact className="px-1 pt-1" />
-                            <Link href={"/cart"} className="bg-fancy-black w-full py-2 flex justify-center rounded-[20px] text-white font-medium text-[clamp(12px,1.3vw,16px)] mt-2 cursor-pointer font-poppins">
+                            <Link href={"/koszyk"} className="bg-fancy-black w-full py-2 flex justify-center rounded-[20px] text-white font-medium text-[clamp(12px,1.3vw,16px)] mt-2 cursor-pointer font-poppins">
                                 Przejdź do koszyka
                             </Link>
                         </div>
@@ -188,7 +188,7 @@ const CartIcon = ({ mode }: Props) => {
                 isVisible && popupPosition=="top" ? 'bg-[#ededed] rounded-t-full py-2' : 'lg:pr-4.5 pr-3.5 lg:py-3 py-2.5'
             }`}
         >
-            <Link href={"/cart"}>
+            <Link href={"/koszyk"}>
                 <ShoppingBagIcon
                     className={`lg:min-w-[27px] min-w-[25px] lg:h-[27px] h-[25px] stroke-[1.4px] hover:text-main ease-in-out duration-150 transition-colors ${
                         mode === 1 ? 'sm:text-black text-white' : 'text-white'
@@ -204,4 +204,4 @@ const CartIcon = ({ mode }: Props) => {
     )
 }
 
-export default CartIcon
+export default CartIcon

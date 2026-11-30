@@ -197,7 +197,7 @@ const SubcategoryFilterContainer = ({subcategoryDetails, products, paramsFilter,
     }
 
     // Adres buduje się z bieżących parametrów (pathname zamiast stałego
-    // /subcategory/${slug}) — komponent działa też na /category i /search,
+    // /podkategoria/${slug}) — komponent działa też na /kategoria i /szukaj,
     // a zmiana filtrów nie gubi sortowania ani frazy.
     const changeFilter = (list : FilterStateItem[], price?: { min: number | null; max: number | null }) => {
         const params = new URLSearchParams(searchParams.toString())

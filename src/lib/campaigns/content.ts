@@ -366,7 +366,7 @@ export function renderCampaignEmail(input: RenderCampaignInput): { subject: stri
 
   const products: EmailProductCard[] = input.products
     .map((product) => {
-      const href = link(`/product/${product.slug}`)
+      const href = link(`/produkt/${product.slug}`)
       if (!href) return null
       return { name: escapeHtml(product.title), price: formatPrice(product.price), href: escapeHtml(href), imageUrl: product.imageUrl ? escapeHtml(product.imageUrl) : null }
     })
@@ -378,7 +378,7 @@ export function renderCampaignEmail(input: RenderCampaignInput): { subject: stri
     parts.push(emailProducts(products))
     if (content.productsTitle) textParts.push(content.productsTitle.toUpperCase())
     for (const product of input.products) {
-      const href = link(`/product/${product.slug}`)
+      const href = link(`/produkt/${product.slug}`)
       if (href) textParts.push(`• ${product.title}${product.price !== null ? ` — ${formatPrice(product.price)}` : ''}: ${href}`)
     }
     textParts.push('')

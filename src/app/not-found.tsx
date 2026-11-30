@@ -34,13 +34,13 @@ export default function NotFound() {
             Strona główna
           </Link>
           <Link
-            href="/search"
+            href="/szukaj"
             className="flex items-center gap-2 rounded-full border border-fancy-black px-8 py-3 font-medium text-black hover:bg-[#ededed]"
           >
             <Search className="h-4 w-4" aria-hidden="true" />
             Szukaj produktu
           </Link>
-          <Link href="/help" className="px-4 py-3 text-[#6C6C6C] underline underline-offset-2 hover:text-black">
+          <Link href="/centrum-pomocy" className="px-4 py-3 text-[#6C6C6C] underline underline-offset-2 hover:text-black">
             Centrum pomocy
           </Link>
         </div>

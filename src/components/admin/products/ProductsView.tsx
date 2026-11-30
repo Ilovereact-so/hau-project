@@ -490,7 +490,7 @@ export function ProductsView({
                             </IconButton>
                             {product.slug && (
                               <a
-                                href={`/product/${product.slug}`}
+                                href={`/produkt/${product.slug}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 aria-label={product.status === 'draft' ? 'Podgląd szkicu (widzi go tylko admin)' : 'Zobacz w sklepie'}

@@ -3,6 +3,7 @@ import { getSitemapData } from '@/sanity/helpers'
 import { absoluteUrl } from '@/lib/site'
 import { isProductCategory } from '@/lib/categoryNavigation'
 import { WITHDRAWAL_PATH } from '@/lib/withdrawals'
+import { CONTACT_PATH } from '@/lib/contact'
 
 /**
  * Mapa strony: sekcje stałe + wszystko, co admin dodaje w Sanity
@@ -41,12 +42,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl('/'), changeFrequency: 'daily', priority: 1 },
     { url: absoluteUrl('/kolekcje'), changeFrequency: 'weekly', priority: 0.7 },
     { url: absoluteUrl('/poradniki'), changeFrequency: 'weekly', priority: 0.6 },
-    { url: absoluteUrl('/help'), changeFrequency: 'monthly', priority: 0.4 },
+    { url: absoluteUrl('/centrum-pomocy'), changeFrequency: 'monthly', priority: 0.4 },
+    { url: absoluteUrl(CONTACT_PATH), changeFrequency: 'yearly', priority: 0.4 },
     { url: absoluteUrl(WITHDRAWAL_PATH), changeFrequency: 'yearly', priority: 0.3 },
   ]
 
   const products: MetadataRoute.Sitemap = data.products.map((entry) => ({
-    url: absoluteUrl(`/product/${entry.slug}`),
+    url: absoluteUrl(`/produkt/${entry.slug}`),
     lastModified: date(entry.updatedAt),
     changeFrequency: 'weekly',
     priority: 0.8,
@@ -56,14 +58,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const categories: MetadataRoute.Sitemap = (data.categories ?? [])
     .filter((entry) => isProductCategory({ slug: entry.slug }))
     .map((entry) => ({
-      url: absoluteUrl(`/category/${entry.slug}`),
+      url: absoluteUrl(`/kategoria/${entry.slug}`),
       lastModified: date(entry.updatedAt),
       changeFrequency: 'daily',
       priority: 0.9,
     }))
 
   const subcategories: MetadataRoute.Sitemap = data.subcategories.map((entry) => ({
-    url: absoluteUrl(`/subcategory/${entry.slug}`),
+    url: absoluteUrl(`/podkategoria/${entry.slug}`),
     lastModified: date(entry.updatedAt),
     changeFrequency: 'daily',
     priority: 0.9,
@@ -84,7 +86,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }))
 
   const help: MetadataRoute.Sitemap = data.helpDocuments.map((entry) => ({
-    url: absoluteUrl(`/help/${entry.slug}`),
+    url: absoluteUrl(`/centrum-pomocy/${entry.slug}`),
     lastModified: date(entry.updatedAt),
     changeFrequency: 'yearly',
     priority: 0.3,

@@ -545,7 +545,7 @@ body {
   }
 }
 
-/* ─── Profil: lista zamówień (src/app/(client)/profile/orders/Content.tsx) ──── */
+/* ─── Profil: lista zamówień (src/app/(client)/profil/zamowienia/Content.tsx) ──── */
 /* Obszary grid-a karty zamówienia — grid-template-areas w .profile-order-card
    (mobile <768px oraz desktop ≥768px). Odległości odwzorowują poprzedni flex:
    ml-10 (40px), space-x-10 (40px), xl:space-x-20 (80px), mt-2 (8px). */

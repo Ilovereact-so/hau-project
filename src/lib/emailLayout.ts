@@ -3,7 +3,7 @@
  * odstąpienie od umowy, newsletter (szablony w bazie) i kampanie. Jedno
  * miejsce na kolory, typografię, nagłówek i stopkę.
  *
- * Styl „profil” — ten sam język co strona /profile w sklepie:
+ * Styl „profil” — ten sam język co strona /profil w sklepie:
  *  - płasko i biało (bez karty na szarym tle), treść do 560 px, do lewej,
  *  - nagłówek: logo z lewej, kontekst (numer zamówienia, „Newsletter”)
  *    z prawej, pod spodem czarna linia 1 px — jak nagłówek profilu,
@@ -358,7 +358,7 @@ export function emailDocument({ title, preheader, shopUrl, logoUrl, meta, body, 
           <td style="padding:44px 0 0;">
             <table ${TABLE}><tr><td style="height:1px;line-height:1px;font-size:0;background:${C.line};">&nbsp;</td></tr></table>
             <p style="margin:24px 0 0;font-size:14px;line-height:1.5;">
-              ${nav('', 'Sklep')}${sep}${nav('/profile/orders', 'Moje zamówienia')}${sep}${nav('/poradniki', 'Poradniki')}${sep}${nav('/help', 'Pomoc')}
+              ${nav('', 'Sklep')}${sep}${nav('/profil/zamowienia', 'Moje zamówienia')}${sep}${nav('/poradniki', 'Poradniki')}${sep}${nav('/centrum-pomocy', 'Pomoc')}
             </p>
             ${footer ? `<p style="margin:14px 0 0;font-size:13px;line-height:1.6;color:${C.muted};">${footer}</p>` : ''}
             ${legal ? `<p style="margin:14px 0 0;font-size:12px;line-height:1.6;color:${C.faint};">${legal}</p>` : ''}

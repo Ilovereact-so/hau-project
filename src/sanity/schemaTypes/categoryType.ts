@@ -22,7 +22,7 @@ export const categoryType = defineType({
     defineField({
       name: 'description',
       title: 'Opis (nagłówek strony kategorii)',
-      description: 'Krótkie zdanie pod nazwą kategorii na górze strony /category/<slug>.',
+      description: 'Krótkie zdanie pod nazwą kategorii na górze strony /kategoria/<slug>.',
       type: 'text',
       rows: 2,
     }),

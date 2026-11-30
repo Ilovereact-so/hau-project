@@ -56,17 +56,17 @@ async function handleReturn(
 
   if (!isAutopayConfigured()) {
     console.error('[Autopay return] Brak konfiguracji Autopay')
-    return NextResponse.redirect(`${base}/cart?payment=error`)
+    return NextResponse.redirect(`${base}/koszyk?payment=error`)
   }
 
   if (!serviceId || !orderId || !hash) {
     console.warn('[Autopay return] Niekompletne parametry powrotu')
-    return NextResponse.redirect(`${base}/cart?payment=error`)
+    return NextResponse.redirect(`${base}/koszyk?payment=error`)
   }
 
   if (!verifyReturnHash(serviceId, orderId, hash)) {
     console.warn('[Autopay return] Nieprawidłowy hash powrotu', { orderId })
-    return NextResponse.redirect(`${base}/cart?payment=error`)
+    return NextResponse.redirect(`${base}/koszyk?payment=error`)
   }
 
   const internalOrderId = fromAutopayOrderId(orderId)
@@ -78,7 +78,7 @@ async function handleReturn(
 
   if (!order) {
     console.error('[Autopay return] Nie znaleziono zamówienia', { orderId, internalOrderId })
-    return NextResponse.redirect(`${base}/cart?payment=error`)
+    return NextResponse.redirect(`${base}/koszyk?payment=error`)
   }
 
   // ITN potrafi dotrzeć po powrocie klienta — dlatego domyślnie "pending".
@@ -97,6 +97,6 @@ async function handleReturn(
         ? 'failed'
         : 'pending'
 
-  // /orders/[id] kieruje zalogowanego do profilu, a gościa na /zamowienie/[id].
-  return NextResponse.redirect(`${base}/orders/${order.id}?payment=${payment}`)
+  // /zamowienia/[id] kieruje zalogowanego do profilu, a gościa na /zamowienie/[id].
+  return NextResponse.redirect(`${base}/zamowienia/${order.id}?payment=${payment}`)
 }

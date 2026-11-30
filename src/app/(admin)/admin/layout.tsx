@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic'
 // dodał trasę poza matcher middleware, layout i tak nie wpuści bez roli admina.
 export default async function AdminLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const { userId, sessionClaims } = await auth()
-  if (!userId) redirect('/sign-in?redirect_url=/admin')
+  if (!userId) redirect('/logowanie?redirect_url=/admin')
   const role = (sessionClaims?.metadata as { role?: string } | undefined)?.role
   if (role !== 'admin') redirect('/403')
 

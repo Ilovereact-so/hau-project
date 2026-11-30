@@ -2,7 +2,7 @@ import Footer from "@/components/Footer";
 import NavbarContainer from "@/components/NavbarContainer";
 import TopInfoBar from "@/components/TopInfoBar";
 
-// Ta sama otoczka co /help i strony produktowe — TopInfoBar + navbar w wariancie
+// Ta sama otoczka co /centrum-pomocy i strony produktowe — TopInfoBar + navbar w wariancie
 // produktowym (mode 1) + stopka. Layout siedzi na /poradniki, więc obejmuje
 // zarówno listę, jak i każdy pojedynczy wpis /poradniki/[slug].
 export default function GuidesLayout({

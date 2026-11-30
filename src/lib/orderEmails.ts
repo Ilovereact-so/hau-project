@@ -51,9 +51,9 @@ function legalFooter(number: string, email: string): string {
     : ''
   return (
     `${seller}` +
-    `Umowa zawarta na warunkach ${link('/help/regulamin', 'regulaminu sklepu')}. ` +
+    `Umowa zawarta na warunkach ${link('/centrum-pomocy/regulamin', 'regulaminu sklepu')}. ` +
     `Masz ${RETURN_WINDOW_DAYS} dni od otrzymania przesyłki na odstąpienie od umowy bez podania przyczyny — ` +
-    `najprościej przez ${link(withdrawalHref, 'formularz odstąpienia online')}; zasady zwrotu opisuje strona ${link('/help/zwroty-i-reklamacje', 'Zwroty i reklamacje')}. ` +
+    `najprościej przez ${link(withdrawalHref, 'formularz odstąpienia online')}; zasady zwrotu opisuje strona ${link('/centrum-pomocy/zwroty-i-reklamacje', 'Zwroty i reklamacje')}. ` +
     RETURN_COST_NOTE
   )
 }
@@ -81,7 +81,7 @@ export async function sendOrderConfirmation(orderId: string): Promise<boolean> {
 
   const number = orderId.slice(0, 8).toUpperCase()
   const isGuest = order.userId.startsWith('guest_')
-  const link = absoluteUrl(isGuest ? guestOrderPath(orderId) : `/profile/orders/${orderId}`)
+  const link = absoluteUrl(isGuest ? guestOrderPath(orderId) : `/profil/zamowienia/${orderId}`)
   // Dwie linijki jak na stronie zamówienia: rodzaj / ulica, potem punkt / kod i miasto.
   const delivery = address?.pickupPointName
     ? `Punkt odbioru<br>${escape(address.pickupPointName)}`
@@ -172,7 +172,7 @@ export async function sendUnpaidOrderEmail(orderId: string, kind: UnpaidOrderEma
 
   const number = orderId.slice(0, 8).toUpperCase()
   const isGuest = order.userId.startsWith('guest_')
-  const payLink = absoluteUrl(isGuest ? `${guestOrderPath(orderId)}#platnosc` : `/profile/orders/${orderId}#platnosc`)
+  const payLink = absoluteUrl(isGuest ? `${guestOrderPath(orderId)}#platnosc` : `/profil/zamowienia/${orderId}#platnosc`)
   const deadline = formatPaymentDeadline(orderPaymentDeadline(order.createdAt))
 
   const copy = {

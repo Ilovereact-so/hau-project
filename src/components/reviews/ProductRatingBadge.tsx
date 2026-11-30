@@ -9,7 +9,7 @@ import { PawRating } from './PawRating'
 
 type Props = {
   productId: string
-  /** Link do sekcji opinii (np. `/product/slug?variant=…#opinie`). */
+  /** Link do sekcji opinii (np. `/produkt/slug?variant=…#opinie`). */
   href?: string
   /** Podsumowanie policzone na serwerze — bez niego kafelek pyta API. */
   initial?: ReviewSummary | null

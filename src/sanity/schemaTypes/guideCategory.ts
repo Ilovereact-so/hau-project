@@ -4,7 +4,7 @@ import { defineField, defineType } from 'sanity'
  * Kategoria poradnika (Żywienie, Szkolenie, Pielęgnacja, Zdrowie...).
  *
  * Celowo NIE jest to `category` używana w sklepie — tamta buduje menu i ścieżki
- * /subcategory/*, a poradniki żyją poza drzewem produktów. Wspólny typ oznaczałby,
+ * /podkategoria/*, a poradniki żyją poza drzewem produktów. Wspólny typ oznaczałby,
  * że każda nowa kategoria poradnika natychmiast wyskakuje w menu sklepu jako pusta
  * kategoria produktowa (dokładnie ten problem miały "Poradniki" wpięte w `category`).
  */

@@ -63,6 +63,44 @@ const nextConfig: NextConfig = {
   compress: true,
 
   /**
+   * Stare (angielskie) adresy → polskie. Stałe przekierowania (308 — dla
+   * Google to samo co 301: przenosi pozycję strony na nowy adres). Parametry
+   * zapytania (`?variant=`, `?payment=`, `?q=`, `?redirect_url=`) przechodzą
+   * dalej same. Potrzebne dla linków w wysłanych mailach, zakładek klientów,
+   * linków w treściach Sanity (banery, poradniki, kampanie) i zaindeksowanych
+   * adresów. Nowe linki w kodzie pisz od razu po polsku. Lista adresów:
+   * CLAUDE.md → „Adresy URL (polskie)”.
+   */
+  async redirects() {
+    const moved: Array<[string, string]> = [
+      ["/category/:slug", "/kategoria/:slug"],
+      ["/subcategory/:slug", "/podkategoria/:slug"],
+      ["/product/:slug", "/produkt/:slug"],
+      ["/search", "/szukaj"],
+      ["/cart", "/koszyk"],
+      ["/checkout", "/kasa"],
+      ["/profile/account", "/profil/konto"],
+      ["/profile/orders", "/profil/zamowienia"],
+      ["/profile/orders/:id", "/profil/zamowienia/:id"],
+      ["/profile/wishlist", "/profil/ulubione"],
+      ["/profile", "/profil"],
+      ["/wishlist", "/profil/ulubione"],
+      ["/orders", "/profil/zamowienia"],
+      // Wspólny adres powrotu z płatności (/zamowienia/[id] → profil albo zamówienie gościa).
+      ["/orders/:id", "/zamowienia/:id"],
+      ["/help", "/centrum-pomocy"],
+      ["/help/:slug*", "/centrum-pomocy/:slug*"],
+      ["/sign-in/:path*", "/logowanie/:path*"],
+      ["/sign-up/:path*", "/rejestracja/:path*"],
+      ["/reset-password/:path*", "/resetowanie-hasla/:path*"],
+      ["/verify-email/:path*", "/weryfikacja-email/:path*"],
+      // Adres kontaktu ze starej strony ehau.pl (WordPress).
+      ["/contact-us", "/kontakt"],
+    ];
+    return moved.map(([source, destination]) => ({ source, destination, permanent: true }));
+  },
+
+  /**
    * Nagłówki bezpieczeństwa (definicje i tryb CSP: src/lib/securityHeaders.ts).
    * Domyślnie CSP idzie jako Report-Only — nic nie blokuje, tylko raportuje
    * w konsoli. Po weryfikacji ustaw CSP_MODE=enforce w .env.

@@ -18,11 +18,11 @@ interface Props {
 // wyrenderowanych produktów — realne, zbędne requesty przy wejściu na te
 // zakładki. Cart i wishlist zostają — tam rekomendacja "dokup coś jeszcze" ma
 // sens.
-const CAROUSEL_FREE_PREFIXES = ['/checkout', '/success', '/orders']
+const CAROUSEL_FREE_PREFIXES = ['/kasa', '/success', '/zamowienia']
 
 export default function ClientLayoutShell({ children, topBar, navbar, carousel, footer, footerCheckout }: Props) {
   const pathname = usePathname()
-  const isCheckout = pathname === '/checkout'
+  const isCheckout = pathname === '/kasa'
   const hideCarousel = CAROUSEL_FREE_PREFIXES.some(prefix => pathname.startsWith(prefix))
 
   return (

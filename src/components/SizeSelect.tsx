@@ -69,7 +69,7 @@ export default function SizeSelect({ option, filterValues, setValue }: Props) {
       <div className="flex items-baseline gap-3">
         <p className='2lg:text-[16px] text-[15px] text-black '>{option?.name?.label}:</p>
         {isSizeOption && (
-          <Link href="/help/jak-dobrac-rozmiar" className="text-[13px] text-[#6C6C6C] underline underline-offset-2 hover:text-black">
+          <Link href="/centrum-pomocy/jak-dobrac-rozmiar" className="text-[13px] text-[#6C6C6C] underline underline-offset-2 hover:text-black">
             Jak dobrać rozmiar?
           </Link>
         )}

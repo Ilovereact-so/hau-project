@@ -252,16 +252,16 @@ const NavRMenu = ({ className, style, mode, categories, initialMobile = false}: 
     };
 
     // Zamknięcie search bara PO zatwierdzeniu wyszukiwania (Enter / lupa), gdy
-    // SearchBarContext nawiguje na /search?q=...
+    // SearchBarContext nawiguje na /szukaj?q=...
     //
     // To musi być osobna ścieżka niż closeSearchBar(), bo tamto robi
     // window.history.back() — a wywołane przy okazji nawigacji cofało dopiero co
-    // wypchniętą trasę /search i user zostawał na tej samej stronie. Dokładnie
+    // wypchniętą trasę /szukaj i user zostawał na tej samej stronie. Dokładnie
     // stąd brało się "Enter nie przekierowuje".
     //
     // Zamiast cofać historię, zdejmujemy wpis "#search" przez replaceState:
     // podmienia BIEŻĄCY wpis (czyli /poprzednia#search → /poprzednia), więc po
-    // wejściu na /search przycisk "wstecz" wraca na czystą poprzednią stronę
+    // wejściu na /szukaj przycisk "wstecz" wraca na czystą poprzednią stronę
     // zamiast na taką z ponownie otwartym wyszukiwaniem.
     //
     // Panel zamykamy lokalnym stanem, bo listener wyżej reaguje wyłącznie na
@@ -664,7 +664,7 @@ const NavLink = React.memo(function NavLink({ item, index, total, navRef, itemRe
         mobileListOpen: { height: "auto", opacity: 1, visibility: "visible", transition: mobileOpenT },
         mobileListClosed: { height: 0, opacity: 0, transition: mobileCloseT, transitionEnd: { visibility: "hidden" } },
     }
-    const categoryHref = `/category/${item.slug}`
+    const categoryHref = `/kategoria/${item.slug}`
     return (
     <motion.label ref={itemRef} tabIndex={index} onFocus={(e) => {scrollIntoNav(e.currentTarget); setIsHover(true)}} onBlur={() => {setIsHover(false)}} onMouseEnter={() => setIsHover(true)} onMouseLeave={() => setIsHover(false)} style={{ marginRight: index === total - 1 ? "0px" : "" }} key={index} className={`text-black outline-none relative sm:text-[clamp(15px,1.3vw,18px)] max-lg:py-1 text-[16px] font-poppins whitespace-nowrap max-sm:w-fit`}>
         {!mobile ? (
@@ -677,7 +677,7 @@ const NavLink = React.memo(function NavLink({ item, index, total, navRef, itemRe
                 </div>
             </motion.div>
             {/* Główna kategoria jest klikalna — prowadzi na stronę kategorii
-                (/category/[slug]) z produktami ze wszystkich jej podkategorii. */}
+                (/kategoria/[slug]) z produktami ze wszystkich jej podkategorii. */}
             <Link href={categoryHref} className='z-10 outline-none'>
                 <motion.span style={{ backgroundColor: circleBg }} className='p-1 rounded-[10px] block'>{item.title}</motion.span>
             </Link>
@@ -694,7 +694,7 @@ const NavLink = React.memo(function NavLink({ item, index, total, navRef, itemRe
                             </span>
                         </Link>
                         {item.subcategory?.map((subitem, subindex) => (
-                        <Link key={subindex} href={`/subcategory/${subitem.slug}`} className="w-auto h-auto flex no-underline outline-none font-poppins">
+                        <Link key={subindex} href={`/podkategoria/${subitem.slug}`} className="w-auto h-auto flex no-underline outline-none font-poppins">
                             <span className="text-black 2xl:text-[16px] text-[14px] hover:scale-[0.96] origin-left ease-in-out duration-300">
                             {subitem.title}
                             </span>
@@ -733,7 +733,7 @@ const NavLink = React.memo(function NavLink({ item, index, total, navRef, itemRe
                         </span>
                     </Link>
                     {item.subcategory?.map((subitem, subindex) => (
-                    <Link key={subindex} href={`/subcategory/${subitem.slug}`} className="w-auto h-auto flex">
+                    <Link key={subindex} href={`/podkategoria/${subitem.slug}`} className="w-auto h-auto flex">
                         <span className="text-black text-[14px] hover:underline">
                         {subitem.title}
                         </span>

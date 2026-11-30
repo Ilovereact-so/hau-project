@@ -70,7 +70,7 @@ const AddToCartButton = ({ product, className, variant, type = "top" }: Props) =
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }} className="flex items-center text-white">
               <Loader2 className=" animate-spin" /> 
             </motion.div>
-          ) : <motion.h1 initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>Dodaj do koszyka</motion.h1>
+          ) : <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>Dodaj do koszyka</motion.span>
           
           }
           

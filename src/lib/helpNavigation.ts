@@ -69,7 +69,7 @@ export function groupHelpNavigation(items: HelpNavItem[]): HelpNavGroup[] {
 }
 
 /**
- * Kolejność „czytania” — ta sama, w której dokumenty stoją na /help i w
+ * Kolejność „czytania” — ta sama, w której dokumenty stoją na /centrum-pomocy i w
  * sidebarze. Z niej biorą się linki „Poprzedni / Następny” pod dokumentem.
  */
 export function flattenHelpNavigation(items: HelpNavItem[]): HelpNavItem[] {

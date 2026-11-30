@@ -45,7 +45,7 @@ export default function SignUpForm({ isStandalone = false }: SignUpFormProps) {
       rememberPostAuthRedirect(resolveTarget());
       
       if (!isStandalone) closeModal();
-      router.push("/verify-email");
+      router.push("/weryfikacja-email");
     } catch (err: any) {
       setError(err.errors?.[0]?.message || "Coś poszło nie tak");
     } finally {
@@ -66,7 +66,7 @@ export default function SignUpForm({ isStandalone = false }: SignUpFormProps) {
   const handleGoToSignIn = () => {
     if (isStandalone) {
       const target = redirectFromQuery();
-      router.push(target ? `/sign-in?redirect_url=${encodeURIComponent(target)}` : "/sign-in");
+      router.push(target ? `/logowanie?redirect_url=${encodeURIComponent(target)}` : "/logowanie");
     } else {
       setView("signIn");
     }

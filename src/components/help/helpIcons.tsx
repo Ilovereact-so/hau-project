@@ -1,7 +1,7 @@
 import { Cookie, CreditCard, FileText, RotateCcw, Ruler, ScrollText, ShieldCheck, Truck, type LucideIcon } from 'lucide-react'
 
 /**
- * Ikona dokumentu Centrum pomocy — po slugu, żeby kafelek na /help, sidebar
+ * Ikona dokumentu Centrum pomocy — po slugu, żeby kafelek na /centrum-pomocy, sidebar
  * i nagłówek dokumentu zawsze pokazywały tę samą. Dokumenty spoza listy
  * (dodane w Studio) dostają neutralną kartkę.
  */

@@ -98,7 +98,7 @@ export const NON_PRODUCT_CATEGORY_SLUGS = [
 
 /**
  * Kanoniczna lista dokumentów Centrum pomocy używana w nawigacji (footer,
- * sidebar na /help). Treść tych dokumentów mieszka w Sanity (typ `helpDocument`),
+ * sidebar na /centrum-pomocy). Treść tych dokumentów mieszka w Sanity (typ `helpDocument`),
  * ale SAMA LISTA linków jest tutaj z dwóch powodów:
  *
  * 1. Footer to komponent kliencki ('use client' + useUser z Clerka), więc nie
@@ -109,15 +109,15 @@ export const NON_PRODUCT_CATEGORY_SLUGS = [
  *
  * `column` odwzorowuje istniejący dwukolumnowy układ w stopce.
  * Dokumenty dodane w Sanity poza tą listą i tak pojawią się automatycznie na
- * /help i w sidebarze (patrz getAllHelpDocuments + scalanie w app/help).
+ * /centrum-pomocy i w sidebarze (patrz getAllHelpDocuments + scalanie w app/centrum-pomocy).
  */
 export type HelpDocumentLink = {
   title: string;
   slug: string;
   column: 1 | 2;
-  /** Grupa w Centrum pomocy (/help i sidebar dokumentu) — patrz HELP_GROUPS. */
+  /** Grupa w Centrum pomocy (/centrum-pomocy i sidebar dokumentu) — patrz HELP_GROUPS. */
   group: HelpGroupId;
-  /** Opis na kafelku /help, gdy dokument w Sanity nie ma jeszcze `lead`. */
+  /** Opis na kafelku /centrum-pomocy, gdy dokument w Sanity nie ma jeszcze `lead`. */
   description: string;
 };
 

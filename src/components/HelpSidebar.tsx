@@ -6,10 +6,10 @@ import { helpIcon } from '@/components/help/helpIcons'
 import HelpChipScroller from '@/components/help/HelpChipScroller'
 
 /**
- * Nawigacja między dokumentami Centrum pomocy (strona /help/[slug]).
+ * Nawigacja między dokumentami Centrum pomocy (strona /centrum-pomocy/[slug]).
  *
  * Dwa układy z jednego komponentu:
- *  - od `lg` — przyklejona biała kolumna obok treści, pogrupowana jak /help,
+ *  - od `lg` — przyklejona biała kolumna obok treści, pogrupowana jak /centrum-pomocy,
  *  - poniżej `lg` — jeden rząd pigułek przewijany w poziomie (ten sam kształt
  *    co filtry kategorii w poradnikach), żeby nie spychać dokumentu w dół.
  *
@@ -29,7 +29,7 @@ const HelpSidebar = ({ items, activeSlug }: { items: HelpNavItem[]; activeSlug?:
                         return (
                             <li key={item.slug} className='shrink-0'>
                                 <Link
-                                    href={`/help/${item.slug}`}
+                                    href={`/centrum-pomocy/${item.slug}`}
                                     aria-current={isActive ? 'page' : undefined}
                                     className={`flex items-center gap-2 rounded-full border px-4 py-2 text-[14px] whitespace-nowrap transition-colors ${
                                         isActive
@@ -50,7 +50,7 @@ const HelpSidebar = ({ items, activeSlug }: { items: HelpNavItem[]; activeSlug?:
             <aside className='hidden lg:block sticky top-17 self-start'>
                 <nav aria-label='Dokumenty Centrum pomocy' className='rounded-[30px] border border-[#E8E8E8] bg-white p-3 shadow-[0_4px_18px_-10px_rgba(32,32,31,0.18)]'>
                     <Link
-                        href='/help'
+                        href='/centrum-pomocy'
                         className='group flex items-center gap-2 rounded-[18px] px-4 py-3 text-[14px] text-[#6C6C6C] transition-colors hover:bg-[#F4F4F4] hover:text-black'
                     >
                         <ArrowLeft className='size-4 transition-transform group-hover:-translate-x-[2px]' aria-hidden />
@@ -69,7 +69,7 @@ const HelpSidebar = ({ items, activeSlug }: { items: HelpNavItem[]; activeSlug?:
                                     return (
                                         <li key={item.slug}>
                                             <Link
-                                                href={`/help/${item.slug}`}
+                                                href={`/centrum-pomocy/${item.slug}`}
                                                 aria-current={isActive ? 'page' : undefined}
                                                 className={`flex items-center gap-3 rounded-[18px] px-4 py-2.5 text-[15px] leading-snug transition-colors ${
                                                     isActive

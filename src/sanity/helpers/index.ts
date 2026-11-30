@@ -406,7 +406,7 @@ export const getRelatedProducts = async (subcategoryId: string, excludeId: strin
 // Wyszukiwarka: dopasowanie liczy lib/search.ts na indeksie wszystkich
 // produktów (nazwa, marka, kategorie, tagi, SKU, krótki i pełny opis —
 // lib/searchIndex.server.ts), a tu dociągamy PEŁNĄ projekcję (GetSlugProduct:
-// warianty z opcjami, filtry) dla trafień — strona /search renderuje ten sam
+// warianty z opcjami, filtry) dla trafień — strona /szukaj renderuje ten sam
 // dock filtrów i kafelki co subkategoria. Kolejność = trafność.
 export const getProductsBySearch = async (query: string): Promise<GetSlugProduct[]> => {
   const { searchProductIds } = await import("@/lib/searchIndex.server");
@@ -430,7 +430,7 @@ export const getProductsBySearch = async (query: string): Promise<GetSlugProduct
 // subkategorii (tak jak SubcategoryWithCategory.availableFilters) — wyniki
 // mogą pochodzić z wielu kategorii naraz. Zamiast tego budujemy je dynamicznie
 // z unikalnych "filter._ref" faktycznie występujących w filterValues znalezionych
-// produktów (patrz src/app/(products)/search/page.tsx), a ta funkcja dereferencuje
+// produktów (patrz src/app/(products)/szukaj/page.tsx), a ta funkcja dereferencuje
 // te id do {_id, key, label, type, UX_type} — dokładnie kształt, jakiego oczekuje
 // SubcategoryFilterContainer w subcategoryDetails.availableFilters.
 export const getFiltersByIds = async (ids: string[]) => {
@@ -501,7 +501,7 @@ export const getHelpDocumentBySlug = async (slug: string): Promise<HelpDocument 
   }
 };
 
-// Lista wszystkich dokumentów — do indeksu /help, sidebara i generateStaticParams.
+// Lista wszystkich dokumentów — do indeksu /centrum-pomocy, sidebara i generateStaticParams.
 // Bez `body`, żeby nie ciągnąć całej treści każdego regulaminu tylko po tytuły.
 export const getAllHelpDocuments = async (): Promise<HelpDocument[]> => {
   const ALL_HELP_DOCUMENTS_QUERY = defineQuery(

@@ -129,7 +129,7 @@ export default defineType({
                     title: 'Adres URL',
                     // Tak samo jak w helpDocument: domyślny walidator `url` odrzuca
                     // ścieżki względne, a w poradnikach non stop linkuje się do
-                    // produktów i kategorii sklepu ("/subcategory/...").
+                    // produktów i kategorii sklepu ("/podkategoria/...").
                     validation: (Rule) =>
                       Rule.uri({
                         scheme: ['http', 'https', 'mailto', 'tel'],

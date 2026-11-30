@@ -62,7 +62,7 @@ function UserProfileHeader() {
 function GuestProfileHeader() {
     const openModal = useAuthModalStore(s => s.openModal)
     // Kliknięcie w przydymione dane konta → po zalogowaniu pokazujemy te dane.
-    const openAccount = () => openModal('signIn', { redirectTo: '/profile/account' })
+    const openAccount = () => openModal('signIn', { redirectTo: '/profil/konto' })
     // Przyciski CTA → zostajemy na bieżącej zakładce (np. wishlista po scaleniu).
     return (
         <div className='flex max-lg:flex-col-reverse lg:justify-between lg:items-end gap-6'>

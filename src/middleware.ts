@@ -3,10 +3,10 @@ import { NextResponse } from 'next/server'
 
 const isPublicRoute = createRouteMatcher([
   '/',
-  '/sign-in(.*)',
-  '/sign-up(.*)',
-  '/verify-email(.*)',
-  '/reset-password(.*)',
+  '/logowanie(.*)',
+  '/rejestracja(.*)',
+  '/weryfikacja-email(.*)',
+  '/resetowanie-hasla(.*)',
   '/sso-callback(.*)',
   '/403',
   '/404',
@@ -15,28 +15,30 @@ const isPublicRoute = createRouteMatcher([
   '/api/furgonetka/(.*)',
   // product browsing is public
   '/(products)/(.*)',
-  '/subcategory/(.*)',
+  '/podkategoria/(.*)',
   // Strona kategorii głównej (klik w „Zabawki”, „Przysmaki”… w menu).
-  '/category/(.*)',
+  '/kategoria/(.*)',
   // wyniki wyszukiwania — publiczne tak samo jak przeglądanie subkategorii.
   // (Bez tego i tak przechodziło, bo trasa nie łapie się na isProtectedRoute
   // ani isAdminRoute i spada do końcowego next() — ale lepiej mieć to wprost.)
-  '/search',
+  '/szukaj',
   // Strony kolekcji (baner na stronie głównej prowadzi właśnie tu).
   '/kolekcje',
   '/kolekcje/(.*)',
   // Centrum pomocy (regulamin, polityka prywatności, dostawa...) — dokumenty
   // muszą być dostępne bez logowania, m.in. dlatego że linkuje do nich
   // checkout i wymagają tego przepisy konsumenckie.
-  '/help',
-  '/help/(.*)',
-  // Koszyk działa bez logowania (logowanie wymagane dopiero w /checkout),
+  '/centrum-pomocy',
+  '/centrum-pomocy/(.*)',
+  // Kontakt (formularz wysyła akcja serwerowa z własnym limitem prób).
+  '/kontakt',
+  // Koszyk działa bez logowania (logowanie wymagane dopiero w /kasa),
   // a wishlista gościa żyje w profilu — to jedyna zakładka profilu dostępna
   // bez konta.
-  '/cart',
-  '/wishlist',
-  '/profile',
-  '/profile/wishlist(.*)',
+  '/koszyk',
+  '/ulubione',
+  '/profil',
+  '/profil/ulubione(.*)',
   '/api/cart(.*)',
   '/api/wishlist(.*)',
   // Opinie o produktach: odczyt jest publiczny, a zapis idzie przez akcje
@@ -48,9 +50,9 @@ const isPublicRoute = createRouteMatcher([
   '/api/cron/(.*)',
   // Zakup bez logowania: kasa, zamówienie gościa (dostęp po ciasteczku
   // guest_id albo podpisanym linku), status płatności i ustawienia koszyka.
-  '/checkout',
+  '/kasa',
   '/zamowienie/(.*)',
-  '/orders/(.*)',
+  '/zamowienia/(.*)',
   '/api/orders/(.*)',
   '/api/autopay/(.*)',
   '/api/shop-settings',
@@ -68,10 +70,10 @@ const isPublicRoute = createRouteMatcher([
 // było logowanie do Sanity.
 const isAdminRoute = createRouteMatcher(['/admin(.*)', '/upload(.*)', '/studio(.*)'])
 
-// Sekcje konta w /profile (dane, zamówienia, płatności) wymagają logowania.
-// /profile/wishlist jest publiczne (patrz wyżej) — publiczne trasy są
+// Sekcje konta w /profil (dane, zamówienia, płatności) wymagają logowania.
+// /profil/ulubione jest publiczne (patrz wyżej) — publiczne trasy są
 // sprawdzane wcześniej, więc tu wystarczy ogólny wzorzec.
-const isProtectedRoute = createRouteMatcher(['/profile(.*)'])
+const isProtectedRoute = createRouteMatcher(['/profil(.*)'])
 
 // Prosta detekcja mobile po User-Agent — używana wyłącznie jako podpowiedź dla
 // pierwszego SSR render (żeby navbar od razu wyrenderował właściwy wariant
@@ -117,7 +119,7 @@ export default clerkMiddleware(async (auth, req) => {
   // modalem logowania; po zalogowaniu wraca na żądaną stronę.
   // Pozostałe chronione trasy (checkout, orders) mają własny auth()+redirect.
   if (!userId && isProtectedRoute(req)) {
-    const url = new URL('/profile/wishlist', req.url)
+    const url = new URL('/profil/ulubione', req.url)
     url.searchParams.set('login', '1')
     url.searchParams.set('redirect_url', req.nextUrl.pathname + req.nextUrl.search)
     return NextResponse.redirect(url)
@@ -137,7 +139,7 @@ export default clerkMiddleware(async (auth, req) => {
     }
     // Niezalogowany → logowanie z powrotem pod żądany adres (zamiast 403).
     if (!userId) {
-      const url = new URL('/sign-in', req.url)
+      const url = new URL('/logowanie', req.url)
       url.searchParams.set('redirect_url', req.nextUrl.pathname + req.nextUrl.search)
       return NextResponse.redirect(url)
     }

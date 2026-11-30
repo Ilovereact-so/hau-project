@@ -41,13 +41,15 @@ export interface SendMailOptions {
   text?:   string
   /** Dodatkowe nagłówki, np. List-Unsubscribe przy kampaniach. */
   headers?: Record<string, string>
+  /** Adres dla „Odpowiedz” (formularz kontaktowy: e-mail klienta). */
+  replyTo?: string
 }
 
 /** Czy SMTP jest skonfigurowany (bez niego żaden mail nie wyjdzie). */
 export const isMailConfigured = () => Boolean(smtpTransporter)
 
 /** Zwraca `false`, gdy SMTP nie jest skonfigurowany (mail nie wyszedł). Błąd wysyłki rzuca. */
-export async function sendMail({ to, subject, html, text, headers }: SendMailOptions): Promise<boolean> {
+export async function sendMail({ to, subject, html, text, headers, replyTo }: SendMailOptions): Promise<boolean> {
   if (!smtpTransporter) {
     console.warn('⚠️ Mail — brak konfiguracji SMTP (SMTP_HOST/SMTP_PORT), mail nie został wysłany.')
     return false
@@ -61,6 +63,7 @@ export async function sendMail({ to, subject, html, text, headers }: SendMailOpt
       html,
       ...(text ? { text } : {}),
       ...(headers ? { headers } : {}),
+      ...(replyTo ? { replyTo } : {}),
     })
     return true
   } catch (err) {

@@ -13,7 +13,7 @@
  *    (mail z treścią oświadczenia oraz datą i godziną złożenia).
  */
 
-export const WITHDRAWAL_PATH = '/help/odstapienie-od-umowy'
+export const WITHDRAWAL_PATH = '/centrum-pomocy/odstapienie-od-umowy'
 
 export const WITHDRAWAL_LIMITS = {
   name: 200,

@@ -377,7 +377,7 @@ export const discountRedemptions = mysqlTable('discount_redemptions', {
 
 /*
  * Oświadczenia o odstąpieniu od umowy złożone przez formularz
- * /help/odstapienie-od-umowy (dyrektywa (UE) 2023/2673 — „przycisk odstąpienia”,
+ * /centrum-pomocy/odstapienie-od-umowy (dyrektywa (UE) 2023/2673 — „przycisk odstąpienia”,
  * obowiązuje od 19.06.2026). Wiersz = dowód złożenia oświadczenia (treść
  * i chwila złożenia); klient dostaje potwierdzenie mailem, sklep —
  * powiadomienie. `order_id` jest wypełnione, gdy numer zamówienia i e-mail

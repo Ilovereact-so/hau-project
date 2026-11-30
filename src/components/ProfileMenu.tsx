@@ -6,12 +6,12 @@ import { useAuthModalStore } from '@/store/authModalStore'
 import { useSafeSignOut } from '@/hooks/useSafeSignOut'
 import { GUEST_PROFILE_PATHS, useProfileIsGuest } from './profile/ProfileSession'
 
-// Ścieżki bezwzględne — przy adresach zagnieżdżonych (np. /profile/orders/[id])
-// względne "orders" rozwijało się do /profile/orders/orders.
+// Ścieżki bezwzględne — przy adresach zagnieżdżonych (np. /profil/zamowienia/[id])
+// względne "zamowienia" rozwijało się do /profil/zamowienia/zamowienia.
 const NAV = [
-  { text: 'Moje konto',       href: '/profile/account'  },
-  { text: 'Moje zamówienia',  href: '/profile/orders'   },
-  { text: 'Polubione',        href: '/profile/wishlist' },
+  { text: 'Moje konto',       href: '/profil/konto'  },
+  { text: 'Moje zamówienia',  href: '/profil/zamowienia'   },
+  { text: 'Polubione',        href: '/profil/ulubione' },
 ]
 
 const isGuestAllowed = (href: string) =>

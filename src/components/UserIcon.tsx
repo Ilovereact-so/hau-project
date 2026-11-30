@@ -54,7 +54,7 @@ const UserIcon = ({ avatarUrl, mode, card }: Props) => {
     return (
     <div onMouseEnter={()=>{setMouseOver(true); open(card);}} onTouchStart={()=>{setMouseOver(true); open(card);}} onTouchEnd={() => {setMouseOver(false); close(card);}} onMouseLeave={() => {setMouseOver(false); close(card);}} className={`ease-in-out duration-300 font-poppins px-1.5 ${mode === 1 ? "relative py-1.5":"lg:pl-4.5 pl-3.5 lg:py-3 py-2 "}`}>
         {/* Tło pod ikonką: z-0 (nie z-[-1]) + ikonka z-[1]. Ujemny z-index malował
-            tło POD tłem strony, gdy rodzic nie tworzy kontekstu warstw (np. .patern na /help). */}
+            tło POD tłem strony, gdy rodzic nie tworzy kontekstu warstw (np. .patern na /centrum-pomocy). */}
         <motion.div initial={{height:0}} variants={variants} animate={isMouseOver ? "borderOpen" : "borderClosed"} className={`w-full absolute top-0 left-0 z-0 overflow-hidden`}>
             <div className='bg-fancy-black rounded-t-[35px] min-h-[60px]'></div>
         </motion.div>
@@ -87,16 +87,16 @@ const UserIcon = ({ avatarUrl, mode, card }: Props) => {
                     {isGuest ? (
                         <button
                             type='button'
-                            onClick={() => openModal('signIn', { redirectTo: '/profile/account' })}
+                            onClick={() => openModal('signIn', { redirectTo: '/profil/konto' })}
                             title='Zaloguj się, aby zobaczyć konto'
                             className='flex items-center gap-1.5 text-white/40 hover:text-white/70 transition-colors cursor-pointer text-left'
                         >
                             Moje konto <Lock className='w-3 h-3' aria-hidden />
                         </button>
                     ) : (
-                        <Link href="/profile/account"><span className=''>Moje konto</span></Link>
+                        <Link href="/profil/konto"><span className=''>Moje konto</span></Link>
                     )}
-                    <Link href="/profile/wishlist" ><span className=''>Polubione</span></Link>
+                    <Link href="/profil/ulubione" ><span className=''>Polubione</span></Link>
                 </div>
                 {isGuest ? (
                     <button
@@ -122,4 +122,4 @@ const UserIcon = ({ avatarUrl, mode, card }: Props) => {
   )
 }
 
-export default UserIcon
+export default UserIcon

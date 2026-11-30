@@ -26,7 +26,7 @@ export default defineType({
     defineField({
       name: 'slug',
       title: 'Adres URL (slug)',
-      description: 'Fragment adresu po /help/ — np. "regulamin" da /help/regulamin.',
+      description: 'Fragment adresu po /centrum-pomocy/ — np. "regulamin" da /centrum-pomocy/regulamin.',
       type: 'slug',
       options: { source: 'title', maxLength: 96 },
       validation: (Rule) => Rule.required(),
@@ -92,7 +92,7 @@ export default defineType({
                     title: 'Adres URL',
                     // Domyślnie `url` dopuszcza tylko http/https i odrzuca ścieżki
                     // względne — a w dokumentach prawnych stale linkuje się do
-                    // innych podstron sklepu ("/help/zwroty-i-reklamacje") oraz do
+                    // innych podstron sklepu ("/centrum-pomocy/zwroty-i-reklamacje") oraz do
                     // maili. Bez tego edytor blokowałby zapis takiej wklejki.
                     validation: (Rule) =>
                       Rule.uri({

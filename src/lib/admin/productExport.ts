@@ -222,7 +222,7 @@ export async function exportProductsCsv(): Promise<ProductExport> {
         .map((variant) => `${text(variant.label) || text(variant.sku) || 'wariant'}=${num(variant.price)}`)
         .join(' | '),
       zdjecia_url: (doc.imageUrls ?? []).filter(Boolean).join(' '),
-      link: doc.slug ? absoluteUrl(`/product/${doc.slug}`) : '',
+      link: doc.slug ? absoluteUrl(`/produkt/${doc.slug}`) : '',
     }
     for (const key of filterKeys) row[`filter_${key}`] = valuesFor(key)
     for (const title of infoTitles) row[`${INFO_CSV_PREFIX}${title}`] = info.get(title) ?? ''

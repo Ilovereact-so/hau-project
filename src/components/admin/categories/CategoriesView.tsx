@@ -168,9 +168,9 @@ function CategoryGroup({ category }: { category: AdminCategory }) {
             <Badge tone={category.productCount ? 'success' : 'neutral'}>{`${category.productCount} produktów`}</Badge>
             <Badge tone="info">{`${category.subcategories.length} subkategorii`}</Badge>
             {category.menuHidden && <Badge tone="danger">ukryta w menu</Badge>}
-            <SeoButton id={category.id} title={category.title} kind="category" path={category.slug ? `/category/${category.slug}` : null} seo={category} />
+            <SeoButton id={category.id} title={category.title} kind="category" path={category.slug ? `/kategoria/${category.slug}` : null} seo={category} />
             {category.slug && (
-              <a href={`/category/${category.slug}`} target="_blank" rel="noopener noreferrer" className="text-[11px] font-medium text-text-2 hover:text-text">
+              <a href={`/kategoria/${category.slug}`} target="_blank" rel="noopener noreferrer" className="text-[11px] font-medium text-text-2 hover:text-text">
                 w sklepie ↗
               </a>
             )}
@@ -355,13 +355,13 @@ function SubcategoryCard({ sub }: { sub: AdminSubcategory }) {
       </div>
 
       <div className="flex flex-1 flex-col gap-2.5 p-3.5">
-        <InlineTitle id={sub.id} title={sub.title} subtitle={sub.slug ? `/subcategory/${sub.slug}` : 'bez sluga'} />
+        <InlineTitle id={sub.id} title={sub.title} subtitle={sub.slug ? `/podkategoria/${sub.slug}` : 'bez sluga'} />
 
         <div className="flex flex-wrap items-center gap-1.5">
           <Badge tone={sub.productCount ? 'success' : 'neutral'}>{`${sub.productCount} w sklepie`}</Badge>
           {!image && <Badge tone="primary">bez zdjęcia</Badge>}
           {sub.menuHidden && <Badge tone="danger">ukryta w menu</Badge>}
-          <SeoButton id={sub.id} title={sub.title} kind="subcategory" path={sub.slug ? `/subcategory/${sub.slug}` : null} seo={sub} />
+          <SeoButton id={sub.id} title={sub.title} kind="subcategory" path={sub.slug ? `/podkategoria/${sub.slug}` : null} seo={sub} />
         </div>
 
         <div className="mt-auto flex items-end justify-between gap-2 border-t border-border pt-2.5">
@@ -374,7 +374,7 @@ function SubcategoryCard({ sub }: { sub: AdminSubcategory }) {
           <span className="flex items-center gap-2">
             {sub.slug && (
               <a
-                href={`/subcategory/${sub.slug}`}
+                href={`/podkategoria/${sub.slug}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-[11px] font-medium text-text-2 hover:text-text"

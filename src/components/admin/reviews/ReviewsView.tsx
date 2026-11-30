@@ -98,7 +98,7 @@ function ReviewCard({ review, onReply }: { review: AdminReviewRow; onReply: () =
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState('')
   const hidden = review.status === 'hidden'
-  const productHref = review.productSlug ? `/product/${review.productSlug}#opinie` : null
+  const productHref = review.productSlug ? `/produkt/${review.productSlug}#opinie` : null
 
   const toggle = () =>
     startTransition(async () => {

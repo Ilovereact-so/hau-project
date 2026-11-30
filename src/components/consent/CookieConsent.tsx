@@ -116,11 +116,11 @@ export default function CookieConsent() {
               Używamy plików cookies, żeby sklep działał (koszyk, logowanie, płatności) oraz — za Twoją zgodą — żeby
               liczyć anonimowe statystyki odwiedzin. Zgodę możesz zmienić w każdej chwili w stopce, w „Ustawieniach
               cookies”. Szczegóły opisaliśmy w{' '}
-              <Link href="/help/polityka-cookies" className="underline underline-offset-2 hover:text-[#6EB0A6]">
+              <Link href="/centrum-pomocy/polityka-cookies" className="underline underline-offset-2 hover:text-[#6EB0A6]">
                 polityce cookies
               </Link>{' '}
               i{' '}
-              <Link href="/help/polityka-prywatnosci" className="underline underline-offset-2 hover:text-[#6EB0A6]">
+              <Link href="/centrum-pomocy/polityka-prywatnosci" className="underline underline-offset-2 hover:text-[#6EB0A6]">
                 polityce prywatności
               </Link>
               .

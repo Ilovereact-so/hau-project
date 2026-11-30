@@ -10,7 +10,8 @@ const FALLBACK_URL = 'https://ehau.pl'
 export const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || FALLBACK_URL).replace(/\/+$/, '')
 
 export const SITE_NAME = 'HAU'
-export const SITE_TITLE = 'HAU — sklep z akcesoriami dla psa'
+/** Tytuł strony głównej (title + jedyny H1) i domyślny tytuł serwisu. */
+export const SITE_TITLE = 'Sklep dla psów HAU'
 /**
  * Ile dni klient ma na odstąpienie od umowy (zwrot bez podania przyczyny).
  * Ustawowe minimum to 14 dni (art. 27 ustawy o prawach konsumenta). Jeśli
@@ -50,7 +51,7 @@ export const SITE_LOCALE = 'pl_PL'
  */
 export const SITE_INDEXABLE = process.env.SITE_INDEXABLE !== 'false'
 
-/** Bezwzględny adres dla ścieżki (`/product/x` → `https://…/product/x`). */
+/** Bezwzględny adres dla ścieżki (`/produkt/x` → `https://…/produkt/x`). */
 export function absoluteUrl(path = '/'): string {
   if (/^https?:\/\//i.test(path)) return path
   return `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`
@@ -61,18 +62,18 @@ export const NOINDEX_PATHS = [
   '/admin',
   '/studio',
   '/api',
-  '/profile',
-  '/checkout',
-  '/cart',
-  '/orders',
+  '/profil',
+  '/kasa',
+  '/koszyk',
+  '/zamowienia',
   '/zamowienie',
   '/newsletter',
   '/success',
   '/upload',
-  '/sign-in',
-  '/sign-up',
-  '/verify-email',
-  '/reset-password',
+  '/logowanie',
+  '/rejestracja',
+  '/weryfikacja-email',
+  '/resetowanie-hasla',
   '/sso-callback',
   '/403',
   '/404',

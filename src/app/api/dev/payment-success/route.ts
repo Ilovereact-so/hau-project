@@ -28,7 +28,7 @@ export async function GET(req: NextRequest) {
 
   // Idempotent
   if (isPaymentSettled(order.status)) {
-    return NextResponse.redirect(`${appUrl}/orders/${orderId}?payment=success`)
+    return NextResponse.redirect(`${appUrl}/zamowienia/${orderId}?payment=success`)
   }
 
   await db.transaction(async dbTx => {
@@ -54,5 +54,5 @@ export async function GET(req: NextRequest) {
 
   await deductStockQuietly(orderId, 'paid')
 
-  return NextResponse.redirect(`${appUrl}/orders/${orderId}?payment=success`)
+  return NextResponse.redirect(`${appUrl}/zamowienia/${orderId}?payment=success`)
 }

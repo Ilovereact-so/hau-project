@@ -32,7 +32,7 @@ export function AdminSessionGuard() {
     if (loggingOut.current) return
     loggingOut.current = true
     const back = `${window.location.pathname}${window.location.search}`
-    void signOut(`/sign-in?reason=idle&redirect_url=${encodeURIComponent(back)}`)
+    void signOut(`/logowanie?reason=idle&redirect_url=${encodeURIComponent(back)}`)
   }, [signOut])
 
   const check = useCallback(() => {

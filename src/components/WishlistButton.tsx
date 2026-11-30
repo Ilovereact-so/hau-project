@@ -23,7 +23,7 @@ export const WishlistButton = memo(function WishlistButton({
     e.preventDefault()
     e.stopPropagation()
     onToggle?.()
-    // zawsze przekaż product jeśli dostępny — potrzebny do real-time na /wishlist
+    // zawsze przekaż product jeśli dostępny — potrzebny do real-time na /ulubione
     toggleWishlist(productId, product)
   }
 

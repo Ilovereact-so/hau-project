@@ -378,7 +378,7 @@ function DraftEditor({
                       value={content.button.url}
                       placeholder="/kolekcje/jesien albo https://…"
                       onChange={(e) => set({ button: { ...content.button!, url: e.target.value } })}
-                      hint="Adres w sklepie zaczynaj od „/” (np. /category/zabawki) — dostanie znaczniki UTM do Analytics."
+                      hint="Adres w sklepie zaczynaj od „/” (np. /kategoria/zabawki) — dostanie znaczniki UTM do Analytics."
                     />
                   </div>
                 )}

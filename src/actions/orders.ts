@@ -138,6 +138,6 @@ export async function getPendingPaymentOrder(): Promise<PendingPaymentOrder | nu
     number:     latest.id.slice(0, 8).toUpperCase(),
     totalCents: latest.totalCents,
     deadline:   orderPaymentDeadline(latest.createdAt).toISOString(),
-    href:       userId ? `/profile/orders/${latest.id}#platnosc` : `${guestOrderPath(latest.id)}#platnosc`,
+    href:       userId ? `/profil/zamowienia/${latest.id}#platnosc` : `${guestOrderPath(latest.id)}#platnosc`,
   }
 }

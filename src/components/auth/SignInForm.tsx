@@ -34,7 +34,7 @@ export default function SignInForm({ isStandalone = false }: SignInFormProps) {
   const { setView, closeModal, redirectTo } = useAuthModalStore();
 
   // Cel po zalogowaniu:
-  //  - strona /sign-in → ?redirect_url (bezpieczny) albo strona główna,
+  //  - strona /logowanie → ?redirect_url (bezpieczny) albo strona główna,
   //  - modal → redirectTo z openModal() albo zostajemy na bieżącej stronie.
   const resolveTarget = (): string | null =>
     isStandalone ? (redirectFromQuery() ?? "/") : sanitizeRedirect(redirectTo);
@@ -92,9 +92,9 @@ export default function SignInForm({ isStandalone = false }: SignInFormProps) {
 
   const handleResetPassword = () => {
     if (isStandalone) {
-      router.push(`/reset-password?email=${encodeURIComponent(email)}&step=1`);
+      router.push(`/resetowanie-hasla?email=${encodeURIComponent(email)}&step=1`);
     } else {
-      router.push(`/reset-password?email=${encodeURIComponent(email)}&step=1`);
+      router.push(`/resetowanie-hasla?email=${encodeURIComponent(email)}&step=1`);
       // Optional: open reset inside modal if we implement it, but for now redirecting is fine.
       closeModal();
     }
@@ -103,7 +103,7 @@ export default function SignInForm({ isStandalone = false }: SignInFormProps) {
   const handleGoToSignUp = () => {
     if (isStandalone) {
       const target = redirectFromQuery();
-      router.push(target ? `/sign-up?redirect_url=${encodeURIComponent(target)}` : "/sign-up");
+      router.push(target ? `/rejestracja?redirect_url=${encodeURIComponent(target)}` : "/rejestracja");
     } else {
       setView("signUp");
     }

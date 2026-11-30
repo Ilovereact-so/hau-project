@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation'
 /** Adres profilu gościa z otwartym modalem logowania i powrotem na `returnTo`. */
 export function guestProfileLoginUrl(returnTo: string) {
   const params = new URLSearchParams({ login: '1', redirect_url: returnTo })
-  return `/profile/wishlist?${params.toString()}`
+  return `/profil/ulubione?${params.toString()}`
 }
 
 /**

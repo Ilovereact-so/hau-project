@@ -383,13 +383,13 @@ function SubRow({
       <span className="min-w-0 flex-1">
         <span className={cn('block truncate text-xs font-medium text-text', sub.hidden && 'line-through decoration-text-2/60')}>{sub.title}</span>
         <span className="block truncate text-[11px] text-text-2">
-          {sub.slug ? `/subcategory/${sub.slug}` : 'bez sluga'} · {sub.productCount} produktów
+          {sub.slug ? `/podkategoria/${sub.slug}` : 'bez sluga'} · {sub.productCount} produktów
         </span>
       </span>
       {sub.hidden && <Badge tone="danger">ukryta</Badge>}
       {!sub.hidden && sub.productCount === 0 && <Badge tone="neutral">pusta</Badge>}
       {sub.slug && (
-        <a href={`/subcategory/${sub.slug}`} target="_blank" rel="noopener noreferrer" className="hidden text-[11px] font-medium text-text-2 hover:text-text sm:inline">
+        <a href={`/podkategoria/${sub.slug}`} target="_blank" rel="noopener noreferrer" className="hidden text-[11px] font-medium text-text-2 hover:text-text sm:inline">
           w sklepie ↗
         </a>
       )}

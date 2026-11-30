@@ -148,7 +148,7 @@ export function GuideProductEmbed({ title, items, linkable = true }: { title?: s
           const className =
             'group flex gap-4 rounded-[18px] bg-white p-3 no-underline transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(32,32,31,0.08)]'
           return linkable && product.slug ? (
-            <Link key={product._id} href={`/product/${product.slug}`} className={className}>
+            <Link key={product._id} href={`/produkt/${product.slug}`} className={className}>
               {content}
             </Link>
           ) : (

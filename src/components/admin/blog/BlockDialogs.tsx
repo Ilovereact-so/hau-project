@@ -64,7 +64,7 @@ export function LinkDialog({
     const productHits = products
       .filter((product) => product.slug && normalizeText(`${product.title} ${product.sku ?? ''}`).includes(needle))
       .slice(0, 6)
-      .map((product) => ({ key: `p-${product.id}`, label: product.title, kind: 'Produkt', href: `/product/${product.slug}`, draft: product.status === 'draft' }))
+      .map((product) => ({ key: `p-${product.id}`, label: product.title, kind: 'Produkt', href: `/produkt/${product.slug}`, draft: product.status === 'draft' }))
     const guideHits = guides
       .filter((guide) => guide.slug && normalizeText(guide.title).includes(needle))
       .slice(0, 4)
@@ -75,7 +75,7 @@ export function LinkDialog({
   const submit = () => {
     const normalized = normalizeHref(href)
     if (!normalized) {
-      setError('Podaj pełny adres (https://…), ścieżkę sklepu (/product/…), e-mail (mailto:…) albo telefon (tel:…).')
+      setError('Podaj pełny adres (https://…), ścieżkę sklepu (/produkt/…), e-mail (mailto:…) albo telefon (tel:…).')
       return
     }
     onSubmit(normalized)
@@ -109,7 +109,7 @@ export function LinkDialog({
         label="Adres"
         autoFocus
         value={href}
-        placeholder="https://… albo /product/…"
+        placeholder="https://… albo /produkt/…"
         onChange={(event) => {
           setHref(event.target.value)
           setError('')

@@ -21,7 +21,7 @@ export default function SSOCallback() {
         router.push(consumePostAuthRedirect("/"));
       } catch (err) {
         console.error("Błąd w SSO callback:", err);
-        router.push("/sign-in"); // fallback
+        router.push("/logowanie"); // fallback
       }
     };
 

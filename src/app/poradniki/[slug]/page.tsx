@@ -74,7 +74,7 @@ const GuidePage = async ({ params }: PageProps) => {
   const { slug } = await params;
   const guide = await getGuideBySlug(slug);
 
-  // W przeciwieństwie do /help nie ma tu listy kanonicznej ratującej link do
+  // W przeciwieństwie do /centrum-pomocy nie ma tu listy kanonicznej ratującej link do
   // nieistniejącego dokumentu — poradniki nie są nigdzie podlinkowane na stałe,
   // więc slug spoza Sanity to zwyczajne 404.
   if (!guide) return notFound();
@@ -126,7 +126,7 @@ const GuidePage = async ({ params }: PageProps) => {
         )}
       />
 
-      {/* Breadcrumb — ten sam wzorzec co na /help i na stronie subkategorii */}
+      {/* Breadcrumb — ten sam wzorzec co na /centrum-pomocy i na stronie subkategorii */}
       <nav aria-label="Okruszki" className="mx-auto mb-8 flex max-w-[1024px] items-center space-x-2 flex-wrap font-poppins">
         <Link
           href="/poradniki"

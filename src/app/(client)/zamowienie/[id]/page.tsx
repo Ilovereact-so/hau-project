@@ -4,7 +4,7 @@ import { auth } from '@clerk/nextjs/server'
 import { getGuestOrderDetail } from '@/actions/orders'
 import { absoluteUrl } from '@/lib/site'
 import { guestOrderPath } from '@/lib/orderAccess'
-import Content from '../../profile/orders/[id]/Content'
+import Content from '../../profil/zamowienia/[id]/Content'
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = { title: 'Twoje zamówienie', robots: { index: false, follow: false } }
@@ -30,7 +30,7 @@ export default async function GuestOrderPage({ params, searchParams }: Props) {
 
   const { userId } = await auth()
   if (userId && data.order.userId === userId) {
-    redirect(`/profile/orders/${id}${payment ? `?payment=${encodeURIComponent(payment)}` : ''}`)
+    redirect(`/profil/zamowienia/${id}${payment ? `?payment=${encodeURIComponent(payment)}` : ''}`)
   }
 
   return (

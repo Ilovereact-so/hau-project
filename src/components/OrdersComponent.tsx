@@ -4,8 +4,8 @@
 // (`_type == "order"`, stary `getMyOrders` w src/sanity/helpers/index.ts).
 // Zamówienia zostały przeniesione do Postgres przez Drizzle
 // (src/db/schema.ts) — zobacz src/actions/orders.ts oraz strony
-// src/app/(client)/orders/page.tsx i
-// src/app/(client)/profile/orders/Content.tsx, które renderują zamówienia
+// src/app/(client)/zamowienia/page.tsx i
+// src/app/(client)/profil/zamowienia/Content.tsx, które renderują zamówienia
 // bezpośrednio z nowego kształtu danych (bez tego komponentu).
 //
 // Ten plik nie jest nigdzie importowany w całym `src` (sprawdzone przed tą
