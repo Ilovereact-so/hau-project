@@ -6,7 +6,7 @@ import { previewHomeSection, saveHomeLayout, saveSocialLinks, type PreviewItem }
 import type { HomeLayoutData } from '@/lib/homeLayout'
 import type { SocialLinks } from '@/lib/shopSettings'
 
-export async function adminSaveHomeLayout(layout: Pick<HomeLayoutData, 'sections' | 'about'>): Promise<ActionResult<HomeLayoutData>> {
+export async function adminSaveHomeLayout(layout: Pick<HomeLayoutData, 'sections' | 'about' | 'subcategoryIds'>): Promise<ActionResult<HomeLayoutData>> {
   return runAdminAction(async () => {
     const saved = await saveHomeLayout(layout)
     // Strona główna jest cache'owana (ISR) — bez tego zmiana czekałaby do minuty.

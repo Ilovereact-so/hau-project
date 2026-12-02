@@ -20,7 +20,7 @@ export type HomeStaticKind = (typeof HOME_STATIC_KINDS)[number]
 
 export const HOME_STATIC_LABELS: Record<HomeStaticKind, { title: string; hint: string }> = {
   valueBar: { title: 'Pasek zalet sklepu', hint: 'Dostawa, zwroty, płatności — ikony w jednym rzędzie.' },
-  subcategories: { title: 'Kafelki subkategorii', hint: 'Siatka subkategorii ze zdjęciami.' },
+  subcategories: { title: 'Kafelki subkategorii', hint: '„Odkryj kategorie” — losowo albo wybrane ręcznie.' },
   guides: { title: 'Poradniki', hint: 'Najnowsze wpisy z /poradniki.' },
   about: { title: 'O nas', hint: 'Tekst o sklepie, zdjęcie pieska i linki do social mediów — kliknij, aby edytować.' },
 }
@@ -127,7 +127,20 @@ export const DEFAULT_ABOUT: HomeAbout = {
   showSocial: true,
 }
 
-export type HomeLayoutData = { sections: HomeSection[]; about: HomeAbout; updatedAt?: string | null }
+/** Ile kafelków „Odkryj kategorie” można wybrać ręcznie. */
+export const SUBCATEGORY_TILES_MAX = 24
+
+export type HomeLayoutData = {
+  sections: HomeSection[]
+  about: HomeAbout
+  /**
+   * Kafelki „Odkryj kategorie” (id subkategorii, w kolejności wyświetlania).
+   * Pusta lista = automatycznie: po 2 losowe subkategorie z każdej kategorii,
+   * która ma ich co najmniej 2 (jak dotąd).
+   */
+  subcategoryIds: string[]
+  updatedAt?: string | null
+}
 
 const multiline = (value: unknown, max: number) =>
   String(value ?? '')
@@ -232,6 +245,7 @@ export function defaultHomeLayout(): HomeLayoutData {
       { key: 'default-about', kind: 'about', enabled: true },
     ],
     about: { ...DEFAULT_ABOUT },
+    subcategoryIds: [],
     updatedAt: null,
   }
 }
@@ -251,8 +265,9 @@ const oneOf = <T extends string>(value: unknown, list: readonly T[], fallback: T
  * panel ostrzega o tym przy zapisie (`sectionProblems`).
  */
 export function normalizeHomeLayout(input: unknown): HomeLayoutData {
-  const raw = (input ?? {}) as { sections?: unknown; about?: unknown; updatedAt?: unknown; _updatedAt?: unknown }
-  if (!Array.isArray(raw.sections)) return { ...defaultHomeLayout(), about: normalizeHomeAbout(raw.about) }
+  const raw = (input ?? {}) as { sections?: unknown; about?: unknown; subcategoryIds?: unknown; updatedAt?: unknown; _updatedAt?: unknown }
+  const subcategoryIds = ids(raw.subcategoryIds).slice(0, SUBCATEGORY_TILES_MAX)
+  if (!Array.isArray(raw.sections)) return { ...defaultHomeLayout(), about: normalizeHomeAbout(raw.about), subcategoryIds }
   const seen = new Set<string>()
   const sections: HomeSection[] = []
   for (const item of raw.sections.slice(0, MAX_SECTIONS)) {
@@ -294,7 +309,7 @@ export function normalizeHomeLayout(input: unknown): HomeLayoutData {
     }
   }
   const updated = raw.updatedAt ?? raw._updatedAt
-  return { sections, about: normalizeHomeAbout(raw.about), updatedAt: typeof updated === 'string' ? updated : null }
+  return { sections, about: normalizeHomeAbout(raw.about), subcategoryIds, updatedAt: typeof updated === 'string' ? updated : null }
 }
 
 /** Ostrzeżenia dla panelu (nie blokują zapisu). */

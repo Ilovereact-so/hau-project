@@ -54,6 +54,13 @@ export const homeLayoutType = defineType({
         },
       ],
     }),
+    // Kafelki „Odkryj kategorie” wybrane w panelu (puste = losowo).
+    defineField({
+      name: 'subcategoryIds',
+      title: 'Kafelki subkategorii (id)',
+      type: 'array',
+      of: [{ type: 'string' }],
+    }),
     // Treść sekcji „O nas” (panel: Marketing → Strona główna → „O nas”).
     defineField({
       name: 'about',

@@ -13,14 +13,25 @@ import Image from 'next/image'
 import { ArrowRight, ChevronLeft, ChevronRight} from 'lucide-react'
 import { Paw_Filled } from './ui/paw'
 import Link from 'next/link'
+import type { SubcategoryTile } from '@/lib/homeLayout.server'
 
-const SubCategoryContainer = () => {
-    type cat = {
-        title: string;
-        path: string;
-        imageWithAlt: Subcategory['imageWithAlt'];
-    }
-    
+type cat = {
+    title: string;
+    path: string;
+    imageWithAlt: Subcategory['imageWithAlt'];
+}
+
+const fromTiles = (tiles: SubcategoryTile[]): cat[] =>
+    tiles.map((tile) => ({ title: tile.title, path: tile.slug, imageWithAlt: tile.imageWithAlt as Subcategory['imageWithAlt'] }))
+
+/**
+ * „Odkryj kategorie”. `tiles` = kafelki wybrane w panelu (Marketing → Strona
+ * główna → Kafelki subkategorii), policzone na serwerze, w kolejności z panelu.
+ * Bez nich — jak dotąd: po 2 losowe subkategorie z każdej kategorii.
+ */
+const SubCategoryContainer = ({ tiles }: { tiles?: SubcategoryTile[] }) => {
+    const manual = Boolean(tiles?.length)
+
     
     function getTwoUniqueRandomIndexes(length: number): [number, number] {
     if (!Number.isInteger(length) || length < 2) {
@@ -60,10 +71,11 @@ const SubCategoryContainer = () => {
         })
         return sumResponse
     }, [])
-    const [SubcatData, setSubcatData] = useState<cat[]>()
+    const [SubcatData, setSubcatData] = useState<cat[] | undefined>(() => (manual && tiles ? fromTiles(tiles) : undefined))
     useEffect(()=>{
+        if (manual) return
         getCategory().then((res)=>{setSubcatData(res)})
-    }, [getCategory])
+    }, [getCategory, manual])
 
     const itemRef = useRef<HTMLDivElement>(null)
     const leftChevronRef = React.useRef<HTMLDivElement>(null);

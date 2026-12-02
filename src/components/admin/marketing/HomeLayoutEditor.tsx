@@ -4,11 +4,12 @@ import { useEffect, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import toast from 'react-hot-toast'
 import {
-  ArrowDown, ArrowUp, Eye, EyeOff, GripVertical, ExternalLink, House, ImageOff, LayoutList, Loader2, PawPrint, Pin, Plus, RotateCcw, Save, Trash2,
+  ArrowDown, ArrowUp, Eye, EyeOff, GripVertical, ExternalLink, House, ImageOff, LayoutGrid, LayoutList, Loader2, PawPrint, Pin, Plus, RotateCcw, Save, Trash2,
 } from 'lucide-react'
 import { adminPreviewHomeSection, adminSaveHomeLayout } from '@/actions/adminHome'
 import { AboutEditor, SocialLinksCard } from './HomeAboutEditor'
 import { ProductListPicker } from './ProductListPicker'
+import { SubcategoryTilesEditor } from './SubcategoryTilesEditor'
 import type { HomeEditorData, PreviewItem } from '@/lib/admin/homeLayout'
 import {
   HOME_ORDERS, HOME_ORDER_LABELS, HOME_STATIC_LABELS, LIMIT_MAX, LIMIT_MIN, PRODUCT_SOURCES, PRODUCT_SOURCE_LABELS,
@@ -30,13 +31,15 @@ import { cn } from '../kit/utils'
  * (lib/homeLayout.server.ts). Zmiany trafiają do sklepu po „Zapisz”.
  */
 
-const SNAPSHOT = (layout: Pick<HomeLayoutData, 'sections' | 'about'>) => JSON.stringify({ sections: layout.sections, about: layout.about })
+const SNAPSHOT = (layout: Pick<HomeLayoutData, 'sections' | 'about' | 'subcategoryIds'>) =>
+  JSON.stringify({ sections: layout.sections, about: layout.about, subcategoryIds: layout.subcategoryIds })
 
 export function HomeLayoutEditor({ data }: { data: HomeEditorData }) {
   const router = useRouter()
   const [sections, setSections] = useState<HomeSection[]>(data.layout.sections)
   const [about, setAbout] = useState<HomeAbout>(data.layout.about)
   const [aboutBusy, setAboutBusy] = useState(false)
+  const [subcategoryIds, setSubcategoryIds] = useState<string[]>(data.layout.subcategoryIds)
   const [savedSnapshot, setSavedSnapshot] = useState(() => SNAPSHOT(data.layout))
   const [selectedKey, setSelectedKey] = useState<string | null>(
     () => data.layout.sections.find((s) => s.kind === 'products')?.key ?? null,
@@ -44,9 +47,10 @@ export function HomeLayoutEditor({ data }: { data: HomeEditorData }) {
   const [error, setError] = useState('')
   const [saving, startSaving] = useTransition()
 
-  const dirty = SNAPSHOT({ sections, about }) !== savedSnapshot || !data.saved
+  const dirty = SNAPSHOT({ sections, about, subcategoryIds }) !== savedSnapshot || !data.saved
   const selected = sections.find((s) => s.key === selectedKey && s.kind === 'products') as HomeProductsSection | undefined
   const aboutSelected = sections.some((s) => s.key === selectedKey && s.kind === 'about')
+  const tilesSelected = sections.some((s) => s.key === selectedKey && s.kind === 'subcategories')
 
   // Ostrzeżenie przed utratą niezapisanych zmian.
   useEffect(() => {
@@ -100,6 +104,7 @@ export function HomeLayoutEditor({ data }: { data: HomeEditorData }) {
     if (!window.confirm('Przywrócić domyślny układ strony głównej? Twoje karuzele zostaną zastąpione (zmiana zapisze się dopiero po „Zapisz”).')) return
     const layout = defaultHomeLayout()
     setSections(layout.sections)
+    setSubcategoryIds(layout.subcategoryIds)
     setSelectedKey(layout.sections.find((s) => s.kind === 'products')?.key ?? null)
   }
 
@@ -108,13 +113,14 @@ export function HomeLayoutEditor({ data }: { data: HomeEditorData }) {
       setError('')
       const warnings = sections.filter((s) => s.enabled).flatMap((s) => sectionProblems(s).map((p) => `${s.kind === 'products' ? s.title : ''}: ${p}`))
       if (warnings.length && !window.confirm(`Uwagi przed zapisem:\n\n${warnings.join('\n')}\n\nZapisać mimo to?`)) return
-      const result = await adminSaveHomeLayout({ sections, about })
+      const result = await adminSaveHomeLayout({ sections, about, subcategoryIds })
       if (!result.ok) {
         setError(result.error)
         return
       }
       setSections(result.data.sections)
       setAbout(result.data.about)
+      setSubcategoryIds(result.data.subcategoryIds)
       setSavedSnapshot(SNAPSHOT(result.data))
       toast.success('Strona główna zapisana — sklep pokazuje nowy układ')
       router.refresh()
@@ -153,7 +159,7 @@ export function HomeLayoutEditor({ data }: { data: HomeEditorData }) {
             <ol className="m-0 flex list-none flex-col gap-1.5 p-0">
               {sections.map((section, index) => {
                 const isProducts = section.kind === 'products'
-                const editable = isProducts || section.kind === 'about'
+                const editable = isProducts || section.kind === 'about' || section.kind === 'subcategories'
                 const active = section.key === selectedKey
                 const problems = sectionProblems(section)
                 return (
@@ -175,13 +181,20 @@ export function HomeLayoutEditor({ data }: { data: HomeEditorData }) {
                       <span className="flex items-center gap-1.5">
                         {isProducts ? <LayoutList size={13} strokeWidth={1.5} className="shrink-0 text-primary" /> : null}
                         {section.kind === 'about' ? <PawPrint size={13} strokeWidth={1.5} className="shrink-0 text-primary" /> : null}
+                        {section.kind === 'subcategories' ? <LayoutGrid size={13} strokeWidth={1.5} className="shrink-0 text-primary" /> : null}
                         <strong className="truncate text-xs font-medium text-text">
                           {isProducts ? section.title || '(bez tytułu)' : HOME_STATIC_LABELS[section.kind].title}
                         </strong>
                         {problems.length > 0 && section.enabled && <Badge tone="danger">uwaga</Badge>}
                       </span>
                       <span className="mt-0.5 block truncate text-[11px] text-text-2">
-                        {isProducts ? describeSection(section) : HOME_STATIC_LABELS[section.kind].hint}
+                        {isProducts
+                          ? describeSection(section)
+                          : section.kind === 'subcategories'
+                            ? subcategoryIds.length
+                              ? `Wybrane ręcznie: ${subcategoryIds.length}`
+                              : 'Automatycznie — po 2 losowe z każdej kategorii'
+                            : HOME_STATIC_LABELS[section.kind].hint}
                       </span>
                     </button>
                     <span className="flex shrink-0 items-center gap-0.5">
@@ -213,6 +226,8 @@ export function HomeLayoutEditor({ data }: { data: HomeEditorData }) {
 
           {aboutSelected ? (
             <AboutEditor value={about} onChange={setAbout} onBusyChange={setAboutBusy} social={data.social} />
+          ) : tilesSelected ? (
+            <SubcategoryTilesEditor value={subcategoryIds} onChange={setSubcategoryIds} data={data} />
           ) : selected ? (
             <SectionEditor
               key={selected.key}
@@ -223,7 +238,7 @@ export function HomeLayoutEditor({ data }: { data: HomeEditorData }) {
             />
           ) : (
             <div className="grid place-items-center rounded-xs border border-dashed border-border-strong bg-bg p-8 text-center text-xs text-text-2">
-              Wybierz karuzelę albo „O nas” z listy, albo dodaj nową karuzelę. Stałe moduły (pasek zalet, subkategorie, poradniki) można przestawiać i ukrywać.
+              Wybierz karuzelę, „Kafelki subkategorii” albo „O nas” z listy, albo dodaj nową karuzelę. Pozostałe stałe moduły (pasek zalet, poradniki) można przestawiać i ukrywać.
             </div>
           )}
         </div>

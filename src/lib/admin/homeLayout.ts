@@ -35,12 +35,14 @@ export type HomeEditorData = {
   collections: Array<{ id: string; title: string; status: string }>
   categories: Array<{ id: string; title: string }>
   subcategories: Array<{ id: string; title: string; parentId: string | null }>
+  /** Miniatury subkategorii (opublikowanych) do wyboru kafelków „Odkryj kategorie”. */
+  subcategoryImages: Record<string, string | null>
   /** Linki do profili sklepu (dokument `shopSettings`). */
   social: SocialLinks
 }
 
 export async function getHomeEditorData(): Promise<HomeEditorData> {
-  const [doc, products, collections, taxonomy, settings] = await Promise.all([
+  const [doc, products, collections, taxonomy, settings, subImages] = await Promise.all([
     raw.fetch<{ sections?: unknown; _updatedAt?: string } | null>(`*[_id == $id][0]{ ${HOME_LAYOUT_PROJECTION} }`, { id: HOME_LAYOUT_ID }),
     listAdminProducts().catch(() => []),
     listCollectionOptions().catch(() => []),
@@ -51,6 +53,11 @@ export async function getHomeEditorData(): Promise<HomeEditorData> {
         { id: SHOP_SETTINGS_ID },
       )
       .catch(() => null),
+    raw
+      .fetch<Array<{ _id: string; url?: string | null }>>(
+        `*[_type == "subcategory" && !(_id in path("drafts.**"))]{ _id, "url": imageWithAlt.asset->url }`,
+      )
+      .catch(() => []),
   ])
   return {
     layout: doc ? normalizeHomeLayout(doc) : await getHomeLayout(freshFetch),
@@ -68,6 +75,7 @@ export async function getHomeEditorData(): Promise<HomeEditorData> {
     collections,
     categories: taxonomy.categories,
     subcategories: taxonomy.subcategories,
+    subcategoryImages: Object.fromEntries((subImages ?? []).map((row) => [row._id, row.url ?? null])),
     social: normalizeSocialLinks({
       facebook: settings?.socialFacebook,
       instagram: settings?.socialInstagram,
@@ -83,6 +91,7 @@ export async function saveHomeLayout(input: unknown): Promise<HomeLayoutData> {
     _id: HOME_LAYOUT_ID,
     _type: 'homeLayout',
     sections: layout.sections.map((section) => ({ _key: section.key, _type: 'homeSection', ...section })),
+    subcategoryIds: layout.subcategoryIds,
     about: {
       _type: 'object',
       ...about,

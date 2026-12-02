@@ -56,7 +56,7 @@ const PRODUCT_PROJECTION = `{
 const CANDIDATES = 300
 
 /** Projekcja dokumentu `homeLayout` (z adresem zdjęcia pieska do podglądu i sklepu). */
-export const HOME_LAYOUT_PROJECTION = `sections, _updatedAt,
+export const HOME_LAYOUT_PROJECTION = `sections, _updatedAt, subcategoryIds,
   about{ heading, text, dogTitle, dogName, dogText, showSocial,
     "dogImage": dogImage{ alt, "assetId": asset._ref, "url": asset->url } }`
 
@@ -78,7 +78,32 @@ export type ResolvedSection =
       moreHref?: undefined
       /** treść sekcji „O nas” (tylko dla kind === 'about') */
       about?: HomeAbout
+      /** kafelki wybrane w panelu (tylko dla kind === 'subcategories'; brak = losowo w przeglądarce) */
+      tiles?: SubcategoryTile[]
     }
+
+/** Kafelek „Odkryj kategorie” (te same pola, których używa SubcategoryContainer). */
+export type SubcategoryTile = {
+  _id: string
+  title: string
+  slug: string
+  imageWithAlt: { asset?: { _ref: string }; alt?: string } | null
+}
+
+/**
+ * Subkategorie wybrane w panelu, w kolejności z panelu. Pomija usunięte,
+ * nieopublikowane i bez sluga. Wybór ręczny wygrywa z ukryciem w menu —
+ * admin wskazał je wprost.
+ */
+export async function resolveSubcategoryTiles(ids: string[], fetcher: Fetcher = cachedFetch): Promise<SubcategoryTile[]> {
+  if (!ids.length) return []
+  const rows = await fetcher<SubcategoryTile[]>(
+    `*[_type == "subcategory" && _id in $ids && defined(slug.current)]{ _id, title, "slug": slug.current, imageWithAlt }`,
+    { ids },
+  )
+  const byId = new Map((rows ?? []).map((row) => [row._id, row]))
+  return ids.map((id) => byId.get(id)).filter((row): row is SubcategoryTile => Boolean(row))
+}
 
 const IN_STOCK = `(
   stock > 0 || count(variants[stock > 0]) > 0 ||
@@ -225,6 +250,16 @@ export async function resolveHomeSections(layout?: HomeLayoutData): Promise<Reso
       .filter((section) => section.enabled)
       .map(async (section): Promise<ResolvedSection | null> => {
         if (section.kind === 'about') return { section, about: data.about }
+        if (section.kind === 'subcategories' && data.subcategoryIds.length) {
+          try {
+            const tiles = await resolveSubcategoryTiles(data.subcategoryIds)
+            // Wszystkie wybrane zniknęły (usunięte/wycofane) → wracamy do losowania.
+            return tiles.length ? { section, tiles } : { section }
+          } catch (err) {
+            console.error('[home] kafelki subkategorii nie wczytały się — losowo', err)
+            return { section }
+          }
+        }
         if (section.kind !== 'products') return { section }
         try {
           const { products, moreHref } = await resolveProductsSection(section)

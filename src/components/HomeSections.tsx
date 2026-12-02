@@ -41,7 +41,7 @@ export default function HomeSections({ sections, social }: { sections: ResolvedS
           case 'valueBar':
             return <ValueBar key={section.key} />
           case 'subcategories':
-            return <SubCategoryContainer key={section.key} />
+            return <SubCategoryContainer key={section.key} tiles={'tiles' in entry ? entry.tiles : undefined} />
           case 'guides':
             return <GuidesCarousel key={section.key} />
           case 'about':
