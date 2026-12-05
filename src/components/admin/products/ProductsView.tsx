@@ -6,7 +6,8 @@ import { describePromotion, promotionState, type ProductPromotion } from '@/lib/
 import { useRouter } from 'next/navigation'
 import toast from 'react-hot-toast'
 import {
-  Boxes, ChevronDown, ExternalLink, Eye, EyeOff, ImageOff, PackageOpen, Pencil, Plus, RefreshCw, Sparkles, Star, Trash2, Trophy, X,
+  Boxes, ChevronDown, ExternalLink, Eye, EyeOff, FoldHorizontal, ImageOff, PackageOpen, Pencil, Plus, RefreshCw, Sparkles, Star, Trash2, Trophy,
+  UnfoldHorizontal, X,
 } from 'lucide-react'
 import type { AdminProduct } from '@/lib/admin/catalog'
 import {
@@ -29,6 +30,31 @@ import { ExportProductsButton } from './ExportProductsButton'
 
 // Niski stan = 1 sztuka albo brak (lib/stock.ts).
 const LOW_STOCK = LOW_STOCK_THRESHOLD
+
+// Widok kompaktowy katalogu (same ikonki, scalone kolumny) — zapamiętany w tej przeglądarce.
+const COMPACT_STORAGE_KEY = 'hau-admin-products-compact'
+
+function useCompactView() {
+  const [compact, setCompact] = useState(false)
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem(COMPACT_STORAGE_KEY) === '1') setCompact(true)
+    } catch {
+      /* localStorage niedostępny — zostaje widok pełny */
+    }
+  }, [])
+  const toggle = () =>
+    setCompact((current) => {
+      const next = !current
+      try {
+        window.localStorage.setItem(COMPACT_STORAGE_KEY, next ? '1' : '0')
+      } catch {
+        /* bez zapamiętania */
+      }
+      return next
+    })
+  return [compact, toggle] as const
+}
 
 export function ProductsView({
   products,
@@ -56,6 +82,7 @@ export function ProductsView({
   // Zaznaczenie do akcji hurtowych — id produktów (przeżywa zmianę filtrów).
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [bulkBusy, setBulkBusy] = useState<BulkProductAction | null>(null)
+  const [compact, toggleCompact] = useCompactView()
 
   const needle = (search || query).trim().toLowerCase()
   const filtered = useMemo(
@@ -245,6 +272,15 @@ export function ProductsView({
               <PillButton icon={RefreshCw} onClick={refresh} disabled={busy === 'refresh'}>
                 Odśwież
               </PillButton>
+              <PillButton
+                icon={compact ? UnfoldHorizontal : FoldHorizontal}
+                active={compact}
+                aria-pressed={compact}
+                onClick={toggleCompact}
+                title={compact ? 'Pokaż pełne opisy w kolumnach' : 'Zwęż tabelę: same ikonki, żeby zmieściła się bez przewijania na boki'}
+              >
+                {compact ? 'Pełny widok' : 'Widok kompaktowy'}
+              </PillButton>
               <ExportProductsButton />
               <Button size="sm" onClick={() => setEditing('new')}>
                 <Plus size={14} strokeWidth={2} />
@@ -330,7 +366,7 @@ export function ProductsView({
           )}
 
           {filtered.length ? (
-            <DataTable topScrollbar>
+            <DataTable stickyScrollbar dense={compact}>
               <thead>
                 <tr>
                   <Th className="w-9">
@@ -342,11 +378,11 @@ export function ProductsView({
                     />
                   </Th>
                   <Th>Produkt</Th>
-                  <Th>Status</Th>
-                  <Th>W sklepie</Th>
+                  {!compact && <Th>Status</Th>}
+                  <Th>{compact ? 'Sklep' : 'W sklepie'}</Th>
                   <Th className="text-right">Cena</Th>
                   <Th>Magazyn</Th>
-                  <Th>Wyróżnienia</Th>
+                  <Th>{compact ? 'Flagi' : 'Wyróżnienia'}</Th>
                   <Th>Akcje</Th>
                 </tr>
               </thead>
@@ -363,9 +399,14 @@ export function ProductsView({
                         <Td className="w-9" onClick={(event) => event.stopPropagation()}>
                           <SelectBox checked={selected.has(product.id)} label={`Zaznacz „${product.title}”`} onChange={() => toggleOne(product.id)} />
                         </Td>
-                        <Td className="min-w-[220px]">
-                          <span className="flex items-center gap-3">
-                            <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-xs border border-border bg-surface-muted text-muted">
+                        <Td className={compact ? 'w-full max-w-0 min-w-[200px]' : 'min-w-[220px]'}>
+                          <span className={cn('flex items-center', compact ? 'gap-2' : 'gap-3')}>
+                            <span
+                              className={cn(
+                                'grid shrink-0 place-items-center overflow-hidden rounded-xs border border-border bg-surface-muted text-muted',
+                                compact ? 'size-8' : 'size-10'
+                              )}
+                            >
                               {product.images[0] ? (
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img src={`${product.images[0].url}?w=80&h=80&fit=crop`} alt="" className="size-full object-cover" loading="lazy" />
@@ -379,19 +420,45 @@ export function ProductsView({
                                 <strong className="truncate font-medium text-text">{product.title}</strong>
                               </span>
                               <span className="mt-0.5 block truncate text-[11px] text-text-2">
-                                {[product.sku && `SKU ${product.sku}`, product.subcategory?.title ?? product.category?.title, product.brand]
+                                {[
+                                  // W widoku kompaktowym status publikacji (osobna kolumna) dołącza do opisu pod nazwą.
+                                  compact && PublishStateLabel[product.status],
+                                  product.sku && `SKU ${product.sku}`,
+                                  product.subcategory?.title ?? product.category?.title,
+                                  product.brand,
+                                ]
                                   .filter(Boolean)
                                   .join(' · ') || '—'}
                               </span>
                             </span>
                           </span>
                         </Td>
-                        <Td>
-                          <Badge tone={toneFor(PUBLISH_TONES, product.status)}>{PublishStateLabel[product.status]}</Badge>
-                        </Td>
+                        {!compact && (
+                          <Td>
+                            <Badge tone={toneFor(PUBLISH_TONES, product.status)}>{PublishStateLabel[product.status]}</Badge>
+                          </Td>
+                        )}
                         <Td>
                           <div className="flex flex-nowrap items-center gap-1.5">
-                            {product.status === 'published' ? (
+                            {compact ? (
+                              <IconButton
+                                label={
+                                  product.status === 'published'
+                                    ? 'W sklepie — kliknij, aby wycofać'
+                                    : product.status === 'changed'
+                                      ? 'Opublikuj zmiany'
+                                      : 'Szkic — kliknij, aby opublikować'
+                                }
+                                className={cn('size-7', product.status !== 'published' && 'border-primary/40 bg-primary/10 text-primary')}
+                                disabled={busy === `publish-${product.id}`}
+                                onClick={(event) => {
+                                  event.stopPropagation()
+                                  togglePublished(product)
+                                }}
+                              >
+                                {product.status === 'published' ? <EyeOff size={14} strokeWidth={1.5} /> : <Eye size={14} strokeWidth={1.5} />}
+                              </IconButton>
+                            ) : product.status === 'published' ? (
                               <Button
                                 variant="ghost"
                                 size="sm"
@@ -420,6 +487,7 @@ export function ProductsView({
                             {product.status === 'changed' && (
                               <IconButton
                                 label="Wycofaj ze sklepu"
+                                className={compact ? 'size-7' : undefined}
                                 onClick={(event) => {
                                   event.stopPropagation()
                                   unpublish(product)
@@ -434,10 +502,10 @@ export function ProductsView({
                           {product.price !== null ? (
                             <span className="flex flex-col items-end">
                               <span className="font-medium">{formatCurrencyPrecise(product.price)}</span>
-                              <PromotionTag promotion={product.promotion} />
+                              <PromotionTag promotion={product.promotion} compact={compact} />
                             </span>
                           ) : (
-                            <span className="text-danger">brak ceny</span>
+                            <span className="text-danger">{compact ? 'brak' : 'brak ceny'}</span>
                           )}
                         </Td>
                         <Td>
@@ -448,24 +516,40 @@ export function ProductsView({
                               low ? 'border-danger/30 bg-danger/10 text-danger' : 'border-border bg-surface text-text-2 hover:text-text'
                             )}
                             aria-expanded={isExpanded}
+                            title={[
+                              product.totalStock === null ? 'Stan nie jest śledzony' : `Stan: ${product.totalStock} szt.`,
+                              product.variants.length > 0 && `${product.variants.length} wariantów`,
+                              'kliknij, aby zobaczyć stany wariantów',
+                            ]
+                              .filter(Boolean)
+                              .join(' · ')}
                             onClick={(event) => {
                               event.stopPropagation()
                               setExpandedId(isExpanded ? null : product.id)
                             }}
                           >
-                            {product.totalStock === null ? 'nie śledzony' : `${product.totalStock} szt.`}
-                            {product.variants.length > 0 && <span className="text-text-2">· {product.variants.length} war.</span>}
+                            {compact
+                              ? product.totalStock === null
+                                ? '—'
+                                : product.totalStock
+                              : product.totalStock === null
+                                ? 'nie śledzony'
+                                : `${product.totalStock} szt.`}
+                            {product.variants.length > 0 && (
+                              <span className="text-text-2">{compact ? `/ ${product.variants.length}w` : `· ${product.variants.length} war.`}</span>
+                            )}
                             <ChevronDown size={12} strokeWidth={1.5} className={cn('transition-transform', isExpanded && 'rotate-180')} />
                           </button>
                         </Td>
                         <Td>
-                          <div className="flex gap-1.5">
+                          <div className={cn('flex', compact ? 'gap-1' : 'gap-1.5')}>
                             <FlagButton
                               active={product.isFeatured}
                               label="Promowany"
                               icon={Star}
                               disabled={busy === `isFeatured-${product.id}`}
                               onClick={() => toggleFlag(product, 'isFeatured')}
+                              compact={compact}
                             />
                             <FlagButton
                               active={product.isBestseller}
@@ -473,6 +557,7 @@ export function ProductsView({
                               icon={Trophy}
                               disabled={busy === `isBestseller-${product.id}`}
                               onClick={() => toggleFlag(product, 'isBestseller')}
+                              compact={compact}
                             />
                             <FlagButton
                               active={product.isNew}
@@ -480,12 +565,13 @@ export function ProductsView({
                               icon={Sparkles}
                               disabled={busy === `isNew-${product.id}`}
                               onClick={() => toggleFlag(product, 'isNew')}
+                              compact={compact}
                             />
                           </div>
                         </Td>
                         <Td>
-                          <div className="flex gap-1.5" onClick={(event) => event.stopPropagation()}>
-                            <IconButton label="Edytuj produkt" onClick={() => setEditing(product)}>
+                          <div className={cn('flex', compact ? 'gap-1' : 'gap-1.5')} onClick={(event) => event.stopPropagation()}>
+                            <IconButton label="Edytuj produkt" className={compact ? 'size-7' : undefined} onClick={() => setEditing(product)}>
                               <Pencil size={14} strokeWidth={1.5} />
                             </IconButton>
                             {product.slug && (
@@ -495,14 +581,17 @@ export function ProductsView({
                                 rel="noopener noreferrer"
                                 aria-label={product.status === 'draft' ? 'Podgląd szkicu (widzi go tylko admin)' : 'Zobacz w sklepie'}
                                 title={product.status === 'draft' ? 'Podgląd szkicu (widzi go tylko admin)' : 'Zobacz w sklepie'}
-                                className="grid size-8 place-items-center rounded-xs border border-border bg-bg text-text-2 transition-colors hover:border-border-strong hover:text-text"
+                                className={cn(
+                                  'grid place-items-center rounded-xs border border-border bg-bg text-text-2 transition-colors hover:border-border-strong hover:text-text',
+                                  compact ? 'size-7' : 'size-8'
+                                )}
                               >
                                 <ExternalLink size={14} strokeWidth={1.5} />
                               </a>
                             )}
                             <IconButton
                               label="Usuń produkt"
-                              className="text-danger hover:border-danger/50 hover:text-danger"
+                              className={cn('text-danger hover:border-danger/50 hover:text-danger', compact && 'size-7')}
                               disabled={busy === `delete-${product.id}`}
                               onClick={() => remove(product)}
                             >
@@ -513,7 +602,7 @@ export function ProductsView({
                       </Tr>
                       {isExpanded && (
                         <tr>
-                          <td colSpan={8} className="border-b border-border bg-surface-muted/60 p-0">
+                          <td colSpan={compact ? 7 : 8} className="border-b border-border bg-surface-muted/60 p-0">
                             <VariantStockTable product={product} threshold={LOW_STOCK} onError={setError} />
                           </td>
                         </tr>
@@ -553,12 +642,15 @@ function FlagButton({
   icon: Icon,
   disabled,
   onClick,
+  compact = false,
 }: {
   active: boolean
   label: string
   icon: typeof Star
   disabled?: boolean
   onClick: () => void
+  /** Sama ikonka, także na bardzo szerokim ekranie. */
+  compact?: boolean
 }) {
   return (
     <button
@@ -572,12 +664,12 @@ function FlagButton({
         onClick()
       }}
       className={cn(
-        'inline-flex h-7 min-w-7 items-center justify-center gap-1 rounded-full border px-2 text-[11px] font-medium whitespace-nowrap transition-colors duration-150 ease-(--ease) disabled:opacity-50',
+        'inline-flex h-7 min-w-7 shrink-0 items-center justify-center gap-1 rounded-full border px-2 text-[11px] font-medium whitespace-nowrap transition-colors duration-150 ease-(--ease) disabled:opacity-50',
         active ? 'border-primary/30 bg-primary/10 text-primary' : 'border-border bg-surface text-text-2 hover:text-text'
       )}
     >
       <Icon size={12} strokeWidth={1.8} />
-      <span className="hidden 3xl:inline">{label}</span>
+      {!compact && <span className="hidden 3xl:inline">{label}</span>}
     </button>
   )
 }
@@ -623,9 +715,17 @@ function SelectBox({
 }
 
 /** Mała etykieta promocji pod ceną w katalogu (trwa / zaplanowana). */
-function PromotionTag({ promotion }: { promotion: ProductPromotion | null }) {
+function PromotionTag({ promotion, compact = false }: { promotion: ProductPromotion | null; compact?: boolean }) {
   const state = promotionState(promotion)
   if (state !== 'active' && state !== 'scheduled') return null
+  const full = `${state === 'active' ? 'promocja' : 'zaplanowana'} ${describePromotion(promotion)}`
+  if (compact) {
+    return (
+      <span title={full} className={cn('text-[10px] font-semibold', state === 'active' ? 'text-success' : 'text-text-2')}>
+        {state === 'active' ? 'promo' : 'plan.'}
+      </span>
+    )
+  }
   return (
     <span className={cn('text-[10px] font-semibold', state === 'active' ? 'text-success' : 'text-text-2')}>
       {state === 'active' ? 'promocja' : 'zaplanowana'} {describePromotion(promotion)}

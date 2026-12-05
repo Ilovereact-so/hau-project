@@ -115,6 +115,7 @@ Autopay/Przelewy24, Furgonetka, SMTP).
   Topbar, nawigacja), oraz moduły: `dashboard`, `orders`, `products`, `categories`,
   `shipping`, `payments`, `marketing`, `import`, `settings`. Modale renderują się
   portalem do `.hau-admin`, żeby dziedziczyć tokeny.
+- **Szerokie tabele** (`kit/DataTable`): `stickyScrollbar` = poziomy pasek przyklejony do DOŁU widoku (`kit/StickyHScroll.tsx`: natywny pasek tabeli ukryty, własny suwak steruje `scrollLeft` bezpośrednio w DOM — bez synchronizacji dwóch pasków, która lagowała; kółko myszy nad paskiem przewija w poziomie). Działa, bo między tabelą a `<main>` panelu (kontener przewijania) nie ma `overflow: hidden` — nie dodawaj go w kartach/sekcjach nad taką tabelą. `dense` = mniejsze odstępy komórek. Katalog produktów ma przycisk „Widok kompaktowy” (localStorage `hau-admin-products-compact`): kolumna Status scala się z opisem pod nazwą, publikacja/flagi/akcje to same ikonki (opisy w `title`), nazwa produktu się przycina — tabela mieści się bez przewijania na boki.
 - **Dane**: `src/lib/admin/*` (server-only) — `dashboardQueries`, `ordersQueries`,
   `catalog` (Sanity), `counters` (liczniki sidebaru), `integrations` (stan połączeń),
   `guard` (`requireAdmin`, `runAdminAction` → `{ ok, data | error }`).
