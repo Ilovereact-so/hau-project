@@ -1,12 +1,19 @@
 import * as React from 'react'
 import { cn } from './utils'
+import { TopScrollSync } from './TopScrollSync'
 
-export function DataTable({ className, ...props }: React.ComponentPropsWithoutRef<'table'>) {
+export function DataTable({
+  className,
+  topScrollbar = false,
+  ...props
+}: React.ComponentPropsWithoutRef<'table'> & {
+  /** Dodatkowy poziomy pasek przewijania nad tabelą (dla długich, szerokich tabel). */
+  topScrollbar?: boolean
+}) {
+  const table = <table className={cn('min-w-full border-collapse text-xs', className)} {...props} />
   return (
     <div className="overflow-hidden rounded-md border border-border bg-surface shadow-1">
-      <div className="overflow-x-auto">
-        <table className={cn('min-w-full border-collapse text-xs', className)} {...props} />
-      </div>
+      {topScrollbar ? <TopScrollSync>{table}</TopScrollSync> : <div className="overflow-x-auto">{table}</div>}
     </div>
   )
 }

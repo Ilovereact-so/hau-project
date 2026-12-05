@@ -330,7 +330,7 @@ export function ProductsView({
           )}
 
           {filtered.length ? (
-            <DataTable>
+            <DataTable topScrollbar>
               <thead>
                 <tr>
                   <Th className="w-9">
