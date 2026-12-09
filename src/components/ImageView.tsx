@@ -76,14 +76,18 @@ const ImageView = ({ images = [], productTitle }: Props) => {
             ))}
           </div>
           </div>
-          <div id="product-image-scroll" className="flex w-full justify-center items-center max-lg:row-start-1 overflow-auto">
+          {/* Powiększenie pokazuje CAŁE zdjęcie (object-contain, mieści się w oknie w obu
+              wymiarach). Wcześniej sztywne 70% × 90vh z object-cover przycinało wysokie,
+              pionowe zdjęcia (np. produkt w opakowaniu) — ucinało górę i dół. */}
+          <div id="product-image-scroll" className="flex w-full min-h-0 justify-center items-center max-lg:row-start-1 overflow-hidden">
             <Image 
               src={urlFor(images[isNumActive]).url()}  
               width={1200}
               height={1200}
               alt={altFor(isNumActive)}
               onClick={(e)=>e.stopPropagation()}
-              className="lg:w-[70%] md:w-auto w-full lg:h-[90vh] h-[50vh] object-cover"/>
+              sizes="(max-width: 1024px) 100vw, 80vw"
+              className="w-auto h-auto max-w-full max-h-[calc(95svh-108px)] md:max-h-[calc(90vh-108px)] lg:max-h-[90vh] object-contain"/>
             </div>
         </div>
         <div className="absolute md:top-4 top-8 right-10 z-22 mix-blend-difference">
@@ -158,4 +162,4 @@ const ImageView = ({ images = [], productTitle }: Props) => {
   );
 };
 
-export default ImageView;
+export default ImageView;
