@@ -6,6 +6,7 @@ import SizeSelect from './SizeSelect';
 import { twMerge } from 'tailwind-merge';
 import OptionWidthImageFromVariant from './OptionWidthImageFromVariant';
 import { optionChoices, optionsOf, pickVariant } from '@/lib/variantSelection';
+import { announceVariantSelection } from '@/lib/variantSelectEvent';
 
 
 type Props ={
@@ -35,6 +36,8 @@ const VariantManage = ({ product, selectedVariantKey, className }: Props) => {
     if (!nextVariant) return
     params.set("variant", nextVariant)
     setVariant(product?.variants?.find(v => v._key === nextVariant))
+    // Galeria zmienia zdjęcia od razu, bez czekania na odpowiedź serwera.
+    announceVariantSelection(nextVariant)
     router.replace(`?${params.toString()}`, { scroll: false })
   }
 

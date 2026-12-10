@@ -1,52 +1,86 @@
 "use client";
 import { urlFor } from "@/sanity/lib/image";
 import Image from "next/image";
-import { useEffect, useState } from "react";
-import { motion, AnimatePresence, animate } from "motion/react";
+import { useEffect, useMemo, useState } from "react";
+import { motion, animate } from "motion/react";
 import { internalGroqTypeReferenceTo, SanityImageCrop, SanityImageHotspot } from "../../sanity.types";
 import { ChevronRight, X } from "lucide-react";
+import { imagesForVariant } from "@/lib/variantImages";
+import { useSelectedVariant } from "@/lib/variantSelectEvent";
+
+type GalleryImage = {
+  asset?: {
+    _ref: string;
+    _type: "reference";
+    _weak?: boolean;
+    [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+  };
+  hotspot?: SanityImageHotspot;
+  crop?: SanityImageCrop;
+  _type: "image";
+  _key: string;
+  alt?: string | null;
+  /** Warianty, do których należy zdjęcie (puste = wspólne) — `lib/variantImages.ts`. */
+  variantKeys?: string[] | null;
+};
 
 interface Props {
-  images?: Array<{
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-    };
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    _type: "image";
-    _key: string;
-    alt?: string | null;
-  }>;
+  /** WSZYSTKIE zdjęcia produktu — galerię wariantu liczy komponent. */
+  images?: GalleryImage[];
+  /** Wariant z adresu (`?variant=`), wyliczony na serwerze. */
+  variantKey?: string | null;
   /** Nazwa produktu — tekst alternatywny, gdy zdjęcie nie ma własnego `alt`. */
   productTitle?: string | null;
 }
 
-const ImageView = ({ images = [], productTitle }: Props) => {
+const MAIN_IMAGE_CLASS =
+  "md:w-auto w-full h-auto lg:h-[clamp(450px,39vw,600px)] object-contain cursor-pointer brightness-90";
+
+const ImageView = ({ images: allImages = [], variantKey, productTitle }: Props) => {
+  // Wariant zmienia się od razu po kliknięciu (zdarzenie z VariantManage),
+  // a nie dopiero po odpowiedzi serwera — patrz lib/variantSelectEvent.ts.
+  const selectedVariant = useSelectedVariant(variantKey);
+  const images = useMemo(() => imagesForVariant(allImages, selectedVariant), [allImages, selectedVariant]);
+
+  // Aktywne zdjęcie pamiętamy RAZEM z wariantem: zmiana wariantu wraca do
+  // pierwszego zdjęcia (= zdjęcia wariantu) bez przemontowania komponentu.
+  const [view, setView] = useState({ variant: selectedVariant, index: 0 });
+  const isNumActive = view.variant === selectedVariant ? Math.min(view.index, Math.max(0, images.length - 1)) : 0;
+  const setNumActive = (index: number) => setView({ variant: selectedVariant, index });
+  const active = images[isNumActive];
+
+  const [isOpen, setOpen] = useState(false);
+
   // Opisy zdjęć dla wyszukiwarki grafik i czytników ekranu (wcześniej
   // „productImage” / „Thumbnail <klucz>”).
   const altFor = (index: number) => {
-    const own = images[index]?.alt?.trim()
-    if (own) return own
-    const name = productTitle?.trim() || 'Zdjęcie produktu'
-    return images.length > 1 ? `${name} — zdjęcie ${index + 1}` : name
-  }
-  const [active, setActive] = useState(images[0]);
-  const [isNumActive, setNumActive] = useState<number>(0)
-  const [isOpen, setOpen] = useState(false)
+    const own = images[index]?.alt?.trim();
+    if (own) return own;
+    const name = productTitle?.trim() || "Zdjęcie produktu";
+    return images.length > 1 ? `${name} — zdjęcie ${index + 1}` : name;
+  };
+
+  // Główne zdjęcie: poprzednie zostaje na ekranie, dopóki nowe się nie wczyta
+  // (bez pustego pola między zdjęciami), potem nowe płynnie je zakrywa.
+  const currentSrc = active ? urlFor(active).url() : "";
+  const [shownSrc, setShownSrc] = useState(currentSrc);
+  const loading = Boolean(currentSrc) && shownSrc !== currentSrc;
 
   useEffect(() => {
     animate("body", { overflow: isOpen ? "hidden" : "auto" }, { duration: 0.5 });
-    const elemet = document.getElementById("product_container") ;
-    if(isOpen){
-      elemet?.style.setProperty("z-index","10")
-    }else{
-      elemet?.style.setProperty("z-index","0")
-
+    const elemet = document.getElementById("product_container");
+    if (isOpen) {
+      elemet?.style.setProperty("z-index", "10");
+    } else {
+      elemet?.style.setProperty("z-index", "0");
     }
   }, [isOpen]);
+
+  if (!images.length || !active) return null;
+
+  // Stała rama: wysokość galerii wyznacza pierwsze zdjęcie produktu (nie
+  // wariantu), więc zmiana wariantu nie zmienia wysokości i nie przesuwa strony.
+  const frameImage = allImages[0] ?? active;
 
   return (
     <div className="md:w-auto w-full relative max-sm:px-4">
@@ -57,7 +91,7 @@ const ImageView = ({ images = [], productTitle }: Props) => {
               {images.map((image, _) => (
               <button
                 key={image._key}
-                onClick={(e) => {setActive(image); setNumActive(_); e.stopPropagation()}}
+                onClick={(e) => {setNumActive(_); e.stopPropagation()}}
                 className={`overflow-hidden hover:cursor-pointer ${
                   active._key === image._key ? "border-[1px] border-[#838383]" : ""
                 }`}
@@ -81,7 +115,7 @@ const ImageView = ({ images = [], productTitle }: Props) => {
               pionowe zdjęcia (np. produkt w opakowaniu) — ucinało górę i dół. */}
           <div id="product-image-scroll" className="flex w-full min-h-0 justify-center items-center max-lg:row-start-1 overflow-hidden">
             <Image 
-              src={urlFor(images[isNumActive]).url()}  
+              src={currentSrc}  
               width={1200}
               height={1200}
               alt={altFor(isNumActive)}
@@ -99,58 +133,59 @@ const ImageView = ({ images = [], productTitle }: Props) => {
           {images.map((image, _) => (
             <button
               key={image._key}
-              onClick={() => {setActive(image); setNumActive(_)}}
+              onClick={() => setNumActive(_)}
               className={`overflow-hidden hover:cursor-pointer  ${
                 active._key === image._key ? "border-[1.4px] border-fancy-black" : ""
               }`}
             >
+              {/* Miniatury ładują się od razu (nie „lazy”): po zmianie wariantu
+                  pojawiają się nowe, a leniwe ładowanie potrafiło czekać do
+                  pierwszego przewinięcia strony. */}
               <Image
                 src={urlFor(image).url()}
                 alt={altFor(_)}
                 width={100}
                 height={100}
-                sizes="(max-width: 768px) 100vw, 50vw"
+                loading="eager"
+                sizes="118px"
                 className="min-w-[118px] min-h-[118px] object-cover brightness-90 "
               />
             </button>
           ))}
         </div>
-        <div className="relative w-full">
-          <AnimatePresence mode="wait">
-            <div className="absolute z-10 bottom-2 translate-x-[-50%] left-[50%]">
-            {
-              Array.from({length: images.length}).map((_, i) => (
-                <div key={i} className={`w-3 h-3 rounded-full ${isNumActive == i ? "bg-black" : "bg-[#c4c4c4]" } inline-block ease-in-out duration-300 mx-1`}></div>
-              ))
-            }
+        <div className="relative w-full" onClick={() => setOpen(true)}>
+          <div className="absolute z-10 bottom-2 translate-x-[-50%] left-[50%]">
+            {images.map((image, i) => (
+              <div key={image._key} className={`w-3 h-3 rounded-full ${isNumActive == i ? "bg-black" : "bg-[#c4c4c4]" } inline-block ease-in-out duration-300 mx-1`}></div>
+            ))}
+          </div>
+          {/* Poprzednie zdjęcie pod spodem, aż nowe się wczyta. */}
+          {loading && shownSrc && (
+            <div className="absolute top-0 left-0 z-1 md:w-auto w-full h-fit overflow-hidden" aria-hidden="true">
+              <Image src={shownSrc} alt="" width={700} height={700} className={MAIN_IMAGE_CLASS} />
             </div>
-            <motion.div
-              onClick={()=>setOpen(true)}
-              key={images[isNumActive]?._key}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="md:w-auto w-full h-fit group overflow-hidden absolute top-0 left-0 z-1 " 
-            >
-              <Image
-                src={urlFor(images[isNumActive]).url()}
-                alt={altFor(isNumActive)}
-                width={700}
-                height={700}
-                priority
-                className="md:w-auto w-full h-auto lg:h-[clamp(450px,39vw,600px)] object-contain cursor-pointer brightness-90 "
-              />
-            </motion.div>
-          </AnimatePresence>
+          )}
+          <div className="absolute top-0 left-0 z-2 md:w-auto w-full h-fit group overflow-hidden">
+            <Image
+              key={currentSrc}
+              src={currentSrc}
+              alt={altFor(isNumActive)}
+              width={700}
+              height={700}
+              priority
+              onLoad={() => setShownSrc(currentSrc)}
+              onError={() => setShownSrc(currentSrc)}
+              className={`${MAIN_IMAGE_CLASS} transition-opacity duration-200 ${loading ? "opacity-0" : "opacity-100"}`}
+            />
+          </div>
           <Image
-              src={urlFor(images[0]).url()}
+              src={urlFor(frameImage).url()}
               alt=""
               aria-hidden="true"
               width={700}
               height={700}
               priority
-              className="md:w-auto w-full h-auto lg:h-[clamp(450px,39vw,600px)] object-cover group-hover:scale-110 opacity-0"
+              className="md:w-auto w-full h-auto lg:h-[clamp(450px,39vw,600px)] object-cover opacity-0"
           />
         </div>
         <div onClick={()=> setNumActive(images.length -1 == isNumActive ? 0 : isNumActive + 1)} className="bg-main md:w-[40px] w-[30px] md:h-[40px] h-[30px] rounded-full  absolute z-10 translate-y-[-50%] top-[50%] sm:ight-8 right-4  flex md:hidden md:pointer-events-none justify-center items-center cursor-pointer">

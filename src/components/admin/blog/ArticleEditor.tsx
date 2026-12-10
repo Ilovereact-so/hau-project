@@ -57,6 +57,7 @@ import {
   type GuideStyle,
 } from '@/lib/guides/content'
 import { parseVideoUrl } from '@/lib/video'
+import { planListToggle, type PtBlock, type PtSelection } from '@/lib/guides/listToggle'
 import { PawIcon } from '@/components/ui/PawIcon'
 import { Badge } from '../kit/Badge'
 import { cn } from '../kit/utils'
@@ -830,6 +831,11 @@ function Toolbar({
     editor.send({ type: 'focus' })
   }
 
+  const toggleList = (listItem: 'bullet' | 'number') => {
+    toggleListSmart(editor, listItem)
+    editor.send({ type: 'focus' })
+  }
+
   const styleValue = activeStyle && EDITOR_STYLES.includes(activeStyle) ? activeStyle : activeStyle === 'h1' ? 'h2' : 'normal'
 
   const insertItems = [
@@ -888,10 +894,10 @@ function Toolbar({
       </ToolButton>
       <Divider />
 
-      <ToolButton label="Lista punktowana („- ”)" active={bullet} disabled={!inText} onClick={() => run({ type: 'list item.toggle', listItem: 'bullet' })}>
+      <ToolButton label="Lista punktowana („- ”)" active={bullet} disabled={!inText} onClick={() => toggleList('bullet')}>
         <List size={15} strokeWidth={2} />
       </ToolButton>
-      <ToolButton label="Lista numerowana („1. ”)" active={number} disabled={!inText} onClick={() => run({ type: 'list item.toggle', listItem: 'number' })}>
+      <ToolButton label="Lista numerowana („1. ”)" active={number} disabled={!inText} onClick={() => toggleList('number')}>
         <ListOrdered size={15} strokeWidth={2} />
       </ToolButton>
       <Divider />
@@ -970,4 +976,26 @@ function ToolButton({
 
 function Divider() {
   return <span className="mx-1 h-5 w-px bg-border" aria-hidden />
+}
+
+/**
+ * Lista z paska narzędzi — jak w Wordzie: punktem staje się każdy akapit
+ * dotknięty zaznaczeniem (bez akapitu, na którego początku zaznaczenie się
+ * tylko kończy), Shift+Enter zostaje w punkcie. Patrz `lib/guides/listToggle.ts`.
+ */
+function toggleListSmart(editor: Editor, listItem: 'bullet' | 'number') {
+  const snapshot = editor.getSnapshot()
+  const plan = planListToggle(
+    snapshot.context.value as unknown as PtBlock[],
+    snapshot.context.selection as unknown as PtSelection,
+    listItem
+  )
+  if (!plan) {
+    editor.send({ type: 'list item.toggle', listItem })
+    return
+  }
+  for (const op of plan.ops) {
+    if (op.kind === 'set') editor.send({ type: 'block.set', at: [{ _key: op.key }], props: op.props })
+    else editor.send({ type: 'block.unset', at: [{ _key: op.key }], props: ['listItem', 'level'] })
+  }
 }

@@ -287,9 +287,14 @@ const ProductPage = async ({
                 {"  /  "}<span className="text-black">{product?.title}</span>
               </nav>
             </div>
-            {/* Galeria wybranego wariantu (jego zdjęcia + wspólne). `key` resetuje
-                aktywne zdjęcie przy zmianie wariantu — pierwsze = zdjęcie wariantu. */}
-            {galleryImages.length > 0 && <ImageView key={selectedVariant} images={galleryImages} productTitle={product.title} />}
+            {/* Galeria wybranego wariantu (jego zdjęcia + wspólne). Dostaje WSZYSTKIE
+                zdjęcia produktu i sama liczy galerię (`imagesForVariant`) — po kliknięciu
+                wariantu zmienia się od razu (`announceVariantSelection`), bez czekania
+                na odpowiedź serwera. Bez `key`: przemontowanie przy każdej odpowiedzi
+                serwera dawało puste pole na czas ładowania i skok strony. */}
+            {galleryImages.length > 0 && (
+              <ImageView images={product.images ?? []} variantKey={selectedVariant} productTitle={product.title} />
+            )}
           </div>
           <div className="w-auto flex flex-col font-poppins max-md:px-10 max-sm:px-7 max-md:mt-5 relative z-1">
             <div className="2lg:mb-2">
