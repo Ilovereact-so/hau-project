@@ -17,7 +17,8 @@ import {
   type RenderListItemFunction,
   type RenderStyleFunction,
 } from '@portabletext/editor'
-import { EditorRefPlugin, EventListenerPlugin } from '@portabletext/editor/plugins'
+import { BehaviorPlugin, EditorRefPlugin, EventListenerPlugin } from '@portabletext/editor/plugins'
+import { defineBehavior, forward } from '@portabletext/editor/behaviors'
 import * as selectors from '@portabletext/editor/selectors'
 import { MarkdownShortcutsPlugin } from '@portabletext/plugin-markdown-shortcuts'
 import {
@@ -57,7 +58,7 @@ import {
   type GuideStyle,
 } from '@/lib/guides/content'
 import { parseVideoUrl } from '@/lib/video'
-import { planListToggle, type PtBlock, type PtSelection } from '@/lib/guides/listToggle'
+import { planListToggle, splitLinesIntoBlocks, type PtBlock, type PtSelection } from '@/lib/guides/listToggle'
 import { PawIcon } from '@/components/ui/PawIcon'
 import { Badge } from '../kit/Badge'
 import { cn } from '../kit/utils'
@@ -204,6 +205,7 @@ export const ArticleEditor = forwardRef<ArticleEditorHandle, ArticleEditorProps>
   return (
     <EditorProvider initialConfig={{ schemaDefinition, initialValue, keyGenerator }}>
       <EditorRefPlugin ref={editorRef} />
+      <BehaviorPlugin behaviors={EDITOR_BEHAVIORS} />
       <EventListenerPlugin
         on={(event) => {
           if (event.type === 'patch') props.onEdit?.()
@@ -979,23 +981,62 @@ function Divider() {
 }
 
 /**
- * Lista z paska narzędzi — jak w Wordzie: punktem staje się każdy akapit
- * dotknięty zaznaczeniem (bez akapitu, na którego początku zaznaczenie się
- * tylko kończy), Shift+Enter zostaje w punkcie. Patrz `lib/guides/listToggle.ts`.
+ * Wklejanie zwykłego tekstu jak w Wordzie: każda linia = osobny akapit.
+ * Edytor domyślnie robi z pojedynczego entera w schowku łamanie linii WEWNĄTRZ
+ * akapitu, więc wklejony tekst był jednym akapitem — i np. lista robiła z niego
+ * jeden punkt. Tekst kopiowany z samego edytora (format Portable Text) i HTML
+ * (Word, Google Docs — tam akapity są zachowane) idą bez zmian.
+ */
+const pasteLinesAsParagraphs = defineBehavior({
+  on: 'deserialization.success',
+  guard: ({ event }) =>
+    event.mimeType === 'text/plain' && event.data.some((block) => JSON.stringify(block).includes('\\n')),
+  actions: [({ event, snapshot }) => [forward({ ...event, data: splitLinesIntoBlocks(event.data, snapshot.context.keyGenerator) })]],
+})
+
+const EDITOR_BEHAVIORS = [pasteLinesAsParagraphs]
+
+/**
+ * Lista z paska narzędzi: punktem staje się DOKŁADNIE to, co zaznaczono (każda
+ * zaznaczona linia osobno, reszta zostaje zwykłym tekstem). Wbudowane
+ * `list item.toggle` robiło punkt z całych akapitów — patrz `lib/guides/listToggle.ts`.
  */
 function toggleListSmart(editor: Editor, listItem: 'bullet' | 'number') {
   const snapshot = editor.getSnapshot()
-  const plan = planListToggle(
-    snapshot.context.value as unknown as PtBlock[],
-    snapshot.context.selection as unknown as PtSelection,
-    listItem
-  )
+  const value = snapshot.context.value as unknown as PtBlock[]
+  const plan = planListToggle(value, snapshot.context.selection as unknown as PtSelection, listItem, keyGenerator)
   if (!plan) {
     editor.send({ type: 'list item.toggle', listItem })
     return
   }
+  let selectTo: string | null = null
   for (const op of plan.ops) {
-    if (op.kind === 'set') editor.send({ type: 'block.set', at: [{ _key: op.key }], props: op.props })
-    else editor.send({ type: 'block.unset', at: [{ _key: op.key }], props: ['listItem', 'level'] })
+    if (op.kind === 'set') {
+      editor.send({ type: 'block.set', at: [{ _key: op.key }], props: op.props })
+    } else if (op.kind === 'unset') {
+      editor.send({ type: 'block.unset', at: [{ _key: op.key }], props: ['listItem', 'level'] })
+    } else {
+      // Akapit z liniami: nowe bloki przed oryginałem (po kolei), potem usunięcie oryginału.
+      const original = value.find((b) => b._key === op.key) as { children?: Array<{ _key: string }> } | undefined
+      const firstChild = original?.children?.[0]?._key
+      const path = firstChild ? [{ _key: op.key }, 'children', { _key: firstChild }] : [{ _key: op.key }]
+      const at = { anchor: { path, offset: 0 }, focus: { path, offset: 0 } } as unknown as NonNullable<EditorSelection>
+      for (const block of op.blocks) {
+        editor.send({ type: 'insert.block', block: block as unknown as PortableTextBlock, placement: 'before', select: 'none', at })
+        if (block.listItem === listItem || plan.removing) selectTo = block._key
+      }
+      editor.send({ type: 'delete.block', at: [{ _key: op.key }] })
+    }
+  }
+  // Kursor na końcu ostatniego zmienionego punktu (akapit z liniami dostał nowe klucze).
+  if (selectTo) {
+    const last = (editor.getSnapshot().context.value as unknown as PtBlock[]).find((b) => b._key === selectTo) as
+      | { children?: Array<{ _key: string; text?: string }> }
+      | undefined
+    const child = last?.children?.[last.children.length - 1]
+    if (child) {
+      const point = { path: [{ _key: selectTo }, 'children', { _key: child._key }], offset: child.text?.length ?? 0 }
+      editor.send({ type: 'select', at: { anchor: point, focus: point } as unknown as EditorSelection })
+    }
   }
 }
