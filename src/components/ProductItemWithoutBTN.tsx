@@ -8,14 +8,15 @@ import { primaryImageForVariant } from '@/lib/variantImages'
 import Link from 'next/link'
 import { OmnibusNote, PriceRow, useProductPrice } from './price/ProductPrice'
 import ProductBadges from './ProductBadges'
-import { isProductAvailable } from '@/lib/stock'
+import { firstVisibleVariantKey, isProductAvailable } from '@/lib/stock'
 import { WishlistButton } from './WishlistButton'
 import { ProductRatingBadge } from './reviews/ProductRatingBadge'
 import { productHref } from '@/lib/productHref'
 
 const ProductItemWithoutBTN = ({product}:{product: GetSlugProduct & { defaultVariant?: string }}) => {
   // Wariant wybrany filtrami listingu (np. kolor) — jego zdjęcie, cena i link.
-  const variantKey = product.defaultVariant || product?.variants?.[0]?._key
+  // Wariant z filtrów listingu, inaczej pierwszy dostępny (wyprzedane są dla klienta ukryte).
+  const variantKey = product.defaultVariant || firstVisibleVariantKey(product)
   const priceState = useProductPrice(product, variantKey ?? null)
   const soldOut = !isProductAvailable(product)
   const image = primaryImageForVariant(product?.images, variantKey) ?? product?.images?.[0]

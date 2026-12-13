@@ -12,24 +12,35 @@ import { Edit } from 'lucide-react'
 import ProductRatingBadge from './reviews/ProductRatingBadge'
 import Link from 'next/link'
 import { productHref } from '@/lib/productHref'
+import { firstVisibleVariantKey, isProductAvailable } from '@/lib/stock'
 interface Props {
   product: GetSlugProduct
 }
 
 const WishlistProduct = memo(function WishlistProduct({ product }: Props) {
-  const variantsProperties = product.variants?.[0]
+  // Domyślny wariant = pierwszy dostępny (wyprzedane są dla klienta ukryte).
+  const variantKey = firstVisibleVariantKey(product)
+  const variantsProperties = product.variants?.find((v) => v?._key === variantKey)
   const priceState = useProductPrice(product, variantsProperties?._key ?? null)
+  // Wyprzedany w całości produkt zostaje w ulubionych (wróci po dostawie), ale
+  // jego karta jest dla klienta niedostępna (404) — kafelek bez linku.
+  const available = isProductAvailable(product)
 
   return (
     <div className="flex flex-col justify-between h-full calc relative  max-sm:w-[calc((100vw-60px)/2))] max-md:w-[calc((100vw-90px)/2))] max-lg:w-[calc((100vw-330px)/2))]  max-xl:w-[calc((100vw-330px)/3))] max-3xl:w-[calc((100vw-440px)/3))] w-[calc((100vw-156px)/5))] 4xl:w-[calc((1900px-156px)/5))] ">
       <div className='flex flex-col h-auto'>
-        {product?.images && 
-        <Link href={productHref(product?.slug?.current, product?.variants?.[0]?._key)} className='' >
+        {product?.images && (() => {
+        const tile = (
           <div className='max-sm:w-[calc((100vw-70px)/2))]  flex justify-center  max-md:w-[calc((100vw-90px)/2))] max-lg:w-[calc((100vw-330px)/2))] max-xl:w-[calc((100vw-330px)/3))] calc max-3xl:w-[calc((100vw-440px)/3))] w-[calc((100vw-156px)/5))] 4xl:w-[calc((1900px-156px)/5))] max-sm:h-[150px] max-md:h-[190px] max-lg:h-[calc((100vw-156px)/3.5))] max-2.5xl:h-[230px] h-[250px] 4xl:h-[calc((1900px-156px)/5))]] brightness-93 overflow-hidden'>
             <Image src={urlFor(product?.images[0]).url()} alt={String(product?.title)} width={400} height={400}  className='h-full w-auto 2xl:scale-[1.4] 2lg:scale-[1.2] 3md:scale-[1.5] 1md:scale-[1.4] 3xs:scale-[1.6] 2xs:scale-[1.3] scale-[1.1] max-sm:mt-3'/>
           </div>
-        </Link>
-      } 
+        )
+        return available ? (
+          <Link href={productHref(product?.slug?.current, variantKey)} className='' >{tile}</Link>
+        ) : (
+          <div className='opacity-60' title='Produkt chwilowo wyprzedany'>{tile}</div>
+        )
+      })()}
         <div className="text-black mt-4">
           <p className="2xl:text-[16px] sm:text-[15px] text-[13px]">{product.brand}</p>
           <h3 className="2xl:text-[18px] sm:text-[16px] text-[14px] line-clamp-2">{product.title}</h3>
@@ -37,7 +48,7 @@ const WishlistProduct = memo(function WishlistProduct({ product }: Props) {
       </div>
       <ProductRatingBadge
         productId={product._id}
-        href={productHref(product?.slug?.current, product?.variants?.[0]?._key, 'opinie')}
+        href={available ? productHref(product?.slug?.current, variantKey, 'opinie') : undefined}
         className='sm:my-3 my-1 flex-wrap gap-y-1'
         textClassName='text-[#6C6C6C] sm:text-[14px] text-[12px]'
       />

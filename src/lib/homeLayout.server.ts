@@ -1,5 +1,6 @@
 import 'server-only'
 import { sanityFetch } from '@/sanity/lib/live'
+import { AVAILABLE_PRODUCT_GROQ } from '@/lib/stock'
 import { sanityClient } from '@/sanity/sanityClient.server'
 import type { GetSlugProduct } from 'sanity.types'
 import { getDiscounts, getPopularityScores, getRatings } from '@/lib/productListing'
@@ -212,6 +213,8 @@ export async function resolveProductsSection(
 
   const filters = [
     '_type == "product"',
+    // Wyprzedane (nic do kupienia) nie trafiają na stronę główną — lib/stock.ts.
+    AVAILABLE_PRODUCT_GROQ,
     'defined(slug.current)',
     '!(_id in $excluded)',
     section.onlyFeatured ? 'isFeatured == true' : null,
@@ -228,7 +231,7 @@ export async function resolveProductsSection(
         )
       : Promise.resolve([] as GetSlugProduct[]),
     pinned.length
-      ? fetcher<GetSlugProduct[]>(`*[_type == "product" && defined(slug.current) && _id in $pinned] ${PRODUCT_PROJECTION}`, { pinned })
+      ? fetcher<GetSlugProduct[]>(`*[_type == "product" && ${AVAILABLE_PRODUCT_GROQ} && defined(slug.current) && _id in $pinned] ${PRODUCT_PROJECTION}`, { pinned })
       : Promise.resolve([] as GetSlugProduct[]),
     moreHrefFor(section, fetcher),
   ])

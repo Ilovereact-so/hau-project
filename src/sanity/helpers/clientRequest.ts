@@ -2,6 +2,8 @@ import { GetSlugProduct, Product, Subcategory } from "../../../sanity.types"
 import { client } from "../lib/client"
 import type { ProductPromotion } from "@/lib/promotion"
 import { buildMenuTree, MENU_FIELDS_GROQ } from "../../lib/menuOrder"
+// Produkt, którego nie da się kupić (wszystko wyprzedane), jest dla klienta niewidoczny — lib/stock.ts.
+import { AVAILABLE_PRODUCT_GROQ } from "../../lib/stock"
 
 type SubcategoryNode = {
     _id: string;
@@ -113,7 +115,7 @@ export type PopularProductName = {
     title: string;
 }
 export const getProductTitlesPool = async (): Promise<PopularProductName[]> => {
-    const QUERY = `*[_type=="product" && defined(title)]{_id, title}[0...100]`
+    const QUERY = `*[_type=="product" && ${AVAILABLE_PRODUCT_GROQ} && defined(title)]{_id, title}[0...100]`
     try {
         const data = await client.fetch<PopularProductName[]>(QUERY)
         return data || []
@@ -212,7 +214,7 @@ export const getCarouselProduct = async (params: string) => {
   const inflight = carouselInflight.get(params)
   if (inflight) return inflight
 
-  const QUERY = `*[_type == "product" && defined(category) &&
+  const QUERY = `*[_type == "product" && ${AVAILABLE_PRODUCT_GROQ} && defined(category) &&
     category->slug.current == $slug]{
     ...,
     category->{

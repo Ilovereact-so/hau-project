@@ -3,7 +3,7 @@ import ImageView from "@/components/ImageView";
 import { getProductBySlug, getPromotedProducts, getRelatedProducts } from "@/sanity/helpers";
 import PortableTextContent from "@/components/PortableTextContent";
 import { isPromotionActive } from "@/lib/promotion";
-import { isVariantAvailable } from "@/lib/stock";
+import { isProductAvailable, isVariantAvailable, visibleVariants } from "@/lib/stock";
 import { Lock, RotateCcw, Truck } from "lucide-react";
 import { notFound } from "next/navigation";
 import React from "react";
@@ -29,8 +29,8 @@ import { getShopSettings } from "@/lib/shopSettings.server";
 import { qualifiesForFreeShipping } from "@/lib/shopSettings";
 import { RETURN_SHIPPING_PAID_BY_CUSTOMER, RETURN_WINDOW_DAYS, absoluteUrl } from "@/lib/site";
 import { urlFor } from "@/sanity/lib/image";
-import { imagesForVariant } from "@/lib/variantImages";
-import { getProductPreviewForAdmin } from "@/lib/productPreview";
+import { galleryForVariant } from "@/lib/variantImages";
+import { getProductPreviewForAdmin, isAdminViewer } from "@/lib/productPreview";
 
 /**
  * Najniższa cena z 30 dni dla wszystkich wariantów. Przy okazji uzgadnia
@@ -94,6 +94,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
 
   const name = [product.brand, product.title].filter(Boolean).join(" ");
+  // Wyprzedany w całości = dla klienta 404 (widzi go tylko admin) — bez indeksowania.
+  if (!isProductAvailable(product)) {
+    return { title: name || String(product.title ?? ""), robots: { index: false, follow: false } };
+  }
   return pageMetadata({
     title: product.metaTitle || name || String(product.title ?? ""),
     description: product.metaDescription || product.shortDescription || product.intro,
@@ -127,6 +131,21 @@ const ProductPage = async ({
     return notFound();
   }
 
+  // Produkt, którego nie da się kupić (wszystkie warianty wyprzedane albo
+  // produkt bez wariantów ze stanem 0), klient w ogóle nie widzi — 404.
+  // Admin widzi go z banerem. Wraca sam, gdy stan będzie > 0 (lib/stock.ts).
+  let soldOutPreview = false;
+  if (!isDraftPreview && !isProductAvailable(product)) {
+    if (!(await isAdminViewer())) return notFound();
+    soldOutPreview = true;
+  }
+
+  // Wyprzedane warianty (stan 0) klient w ogóle nie widzi: znikają z wyboru,
+  // z JSON-LD i z galerii, a `?variant=` wyprzedanego wariantu otwiera pierwszy
+  // dostępny. Gdy wyprzedane są wszystkie — zostają wszystkie (karta z
+  // „Chwilowo niedostępny”). Patrz `visibleVariants` w lib/stock.ts.
+  product = { ...product, variants: visibleVariants(product) };
+
   // Link z searcha / „ostatnio oglądanych” potrafi przyjść bez ?variant= albo
   // ze śmieciową wartością. Zamiast przekierowania renderujemy pierwszy wariant:
   // adres /produkt/<slug> jest wtedy poprawną, kanoniczną stroną (200, bez
@@ -138,7 +157,7 @@ const ProductPage = async ({
   const variantKeys = product.variants?.map(v => v._key).filter((key): key is string => Boolean(key)) ?? [];
   const selectedVariant = variant && variantKeys.includes(variant) ? variant : (variantKeys[0] ?? '');
   const maxW = 'md:max-w-[450px]'
-  const galleryImages = imagesForVariant(product.images, selectedVariant)
+  const galleryImages = galleryForVariant(product.images, selectedVariant, variantKeys)
 
   const { userId } = await auth();
   // Omnibus (cena odniesienia) jest potrzebny tylko w czasie promocji.
@@ -261,6 +280,13 @@ const ProductPage = async ({
           nie mogła zamknąć tagu <script>. */}
       <script {...jsonLdScript(jsonLd)} />
       <script {...jsonLdScript(breadcrumb)} />
+      {soldOutPreview && (
+        <div className="mx-auto mt-4 flex max-w-[1100px] flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-[20px] border border-[#f0c36d] bg-[#fff8e6] px-5 py-3 font-poppins text-[14px] text-black max-md:mx-5">
+          <strong>Produkt wyprzedany</strong>
+          <span className="text-[#6C6C6C]">Wszystkie warianty mają stan 0 — klienci nie widzą tego produktu w sklepie. Widzisz go, bo jesteś zalogowany jako admin.</span>
+          <a href="/admin/products?filter=low" className="font-medium underline underline-offset-2">Uzupełnij stan w panelu</a>
+        </div>
+      )}
       {isDraftPreview && (
         <div className="mx-auto mt-4 flex max-w-[1100px] flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-[20px] border border-[#f0c36d] bg-[#fff8e6] px-5 py-3 font-poppins text-[14px] text-black max-md:mx-5">
           <strong>Podgląd szkicu</strong>
@@ -288,12 +314,13 @@ const ProductPage = async ({
               </nav>
             </div>
             {/* Galeria wybranego wariantu (jego zdjęcia + wspólne). Dostaje WSZYSTKIE
-                zdjęcia produktu i sama liczy galerię (`imagesForVariant`) — po kliknięciu
+                zdjęcia produktu i sama liczy galerię (`galleryForVariant`: zdjęcia wariantu,
+                wspólne, a na końcu zdjęcia pozostałych dostępnych wariantów) — po kliknięciu
                 wariantu zmienia się od razu (`announceVariantSelection`), bez czekania
                 na odpowiedź serwera. Bez `key`: przemontowanie przy każdej odpowiedzi
                 serwera dawało puste pole na czas ładowania i skok strony. */}
             {galleryImages.length > 0 && (
-              <ImageView images={product.images ?? []} variantKey={selectedVariant} productTitle={product.title} />
+              <ImageView images={product.images ?? []} variantKey={selectedVariant} visibleVariantKeys={variantKeys} productTitle={product.title} />
             )}
           </div>
           <div className="w-auto flex flex-col font-poppins max-md:px-10 max-sm:px-7 max-md:mt-5 relative z-1">

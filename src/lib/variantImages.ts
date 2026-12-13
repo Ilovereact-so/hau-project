@@ -42,6 +42,34 @@ export function imagesForVariant<T extends VariantImageLike>(images: T[] | null 
   return result.length ? result : list
 }
 
+/**
+ * Galeria na karcie produktu: najpierw zdjęcia WYBRANEGO wariantu (pierwsze =
+ * główne), potem wspólne, a na końcu zdjęcia POZOSTAŁYCH wariantów — klient
+ * może obejrzeć inny kolor/rozmiar, zanim go wybierze. Kolejność w każdej
+ * grupie = kolejność zdjęć w produkcie.
+ *
+ * `visibleVariantKeys` — warianty widoczne dla klienta (bez wyprzedanych,
+ * `visibleVariants` z lib/stock.ts). Zdjęcie należące wyłącznie do wariantów
+ * spoza tej listy (wyprzedanych albo usuniętych — „osierocone”) nie trafia do
+ * galerii. Gdy nic nie zostanie — wszystkie zdjęcia (lepsze cudze niż pusta galeria).
+ */
+export function galleryForVariant<T extends VariantImageLike>(
+  images: T[] | null | undefined,
+  variantKey: string | null | undefined,
+  visibleVariantKeys: Iterable<string>
+): T[] {
+  const list = (images ?? []).filter(Boolean)
+  if (!list.length) return []
+  const visible = new Set(visibleVariantKeys)
+  const own = variantKey ? list.filter((image) => keysOf(image).includes(variantKey)) : []
+  const shared = list.filter(isSharedImage)
+  const others = list.filter(
+    (image) => !isSharedImage(image) && !own.includes(image) && keysOf(image).some((key) => visible.has(key))
+  )
+  const result = [...own, ...shared, ...others]
+  return result.length ? result : list
+}
+
 /** Pierwsze (główne) zdjęcie wariantu — miniatura w koszyku, na liście życzeń itd. */
 export function primaryImageForVariant<T extends VariantImageLike>(images: T[] | null | undefined, variantKey?: string | null): T | undefined {
   return imagesForVariant(images, variantKey)[0]

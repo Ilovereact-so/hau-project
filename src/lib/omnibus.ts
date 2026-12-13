@@ -30,6 +30,7 @@
  */
 
 import { applyPromotion, type ProductPromotion } from './promotion'
+import { firstVisibleVariantKey } from './stock'
 
 export const OMNIBUS_WINDOW_DAYS = 30
 export const OMNIBUS_WINDOW_MS = OMNIBUS_WINDOW_DAYS * 24 * 60 * 60 * 1000
@@ -138,8 +139,12 @@ export function priceKeysOf(product: PricedProduct, now: Date = new Date()): Map
 }
 
 /** Klucz ceny pokazywanej na kafelku — kafelek linkuje i dodaje do koszyka pierwszy wariant. */
-export function tilePriceKey(product: { variants?: Array<{ _key?: string | null } | null> | null }): string {
-  return product.variants?.[0]?._key || BASE_PRICE_KEY
+export function tilePriceKey(product: {
+  stock?: number | null
+  variants?: Array<{ _key?: string | null; stock?: number | null } | null> | null
+}): string {
+  // Cena kafelka = pierwszy wariant WIDOCZNY dla klienta (wyprzedane są ukryte — lib/stock.ts).
+  return firstVisibleVariantKey(product) || BASE_PRICE_KEY
 }
 
 const overlaps = (interval: PriceInterval, start: number, end: number) =>

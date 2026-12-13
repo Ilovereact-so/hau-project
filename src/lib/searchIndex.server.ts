@@ -1,6 +1,7 @@
 import 'server-only'
 import { sanityClient } from '@/sanity/sanityClient.server'
 import { searchEntries, type SearchIndexEntry } from '@/lib/search'
+import { AVAILABLE_PRODUCT_GROQ } from '@/lib/stock'
 
 /*
  * Indeks wyszukiwarki: lekka lista wszystkich opublikowanych produktów
@@ -19,7 +20,7 @@ let inflight: Promise<SearchIndexEntry[]> | null = null
 
 async function loadIndex(): Promise<SearchIndexEntry[]> {
   const rows = await sanityClient.fetch<SearchIndexEntry[]>(
-    `*[_type == "product" && defined(slug.current) && defined(title)]{
+    `*[_type == "product" && ${AVAILABLE_PRODUCT_GROQ} && defined(slug.current) && defined(title)]{
       _id, title, subtitle, brand, sku, tags,
       "category": category->title,
       "subcategory": type->title,

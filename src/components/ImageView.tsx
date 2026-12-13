@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { motion, animate } from "motion/react";
 import { internalGroqTypeReferenceTo, SanityImageCrop, SanityImageHotspot } from "../../sanity.types";
 import { ChevronRight, X } from "lucide-react";
-import { imagesForVariant } from "@/lib/variantImages";
+import { galleryForVariant } from "@/lib/variantImages";
 import { useSelectedVariant } from "@/lib/variantSelectEvent";
 
 type GalleryImage = {
@@ -29,6 +29,8 @@ interface Props {
   images?: GalleryImage[];
   /** Wariant z adresu (`?variant=`), wyliczony na serwerze. */
   variantKey?: string | null;
+  /** Warianty widoczne dla klienta (bez wyprzedanych) — ich zdjęcia są na końcu galerii. */
+  visibleVariantKeys?: string[];
   /** Nazwa produktu — tekst alternatywny, gdy zdjęcie nie ma własnego `alt`. */
   productTitle?: string | null;
 }
@@ -36,11 +38,17 @@ interface Props {
 const MAIN_IMAGE_CLASS =
   "md:w-auto w-full h-auto lg:h-[clamp(450px,39vw,600px)] object-contain cursor-pointer brightness-90";
 
-const ImageView = ({ images: allImages = [], variantKey, productTitle }: Props) => {
+const ImageView = ({ images: allImages = [], variantKey, visibleVariantKeys, productTitle }: Props) => {
   // Wariant zmienia się od razu po kliknięciu (zdarzenie z VariantManage),
   // a nie dopiero po odpowiedzi serwera — patrz lib/variantSelectEvent.ts.
   const selectedVariant = useSelectedVariant(variantKey);
-  const images = useMemo(() => imagesForVariant(allImages, selectedVariant), [allImages, selectedVariant]);
+  // Najpierw zdjęcia wybranego wariantu, potem wspólne, na końcu pozostałych
+  // wariantów — klient obejrzy inny kolor przed jego wybraniem.
+  const visibleKey = (visibleVariantKeys ?? []).join(",");
+  const images = useMemo(
+    () => galleryForVariant(allImages, selectedVariant, visibleKey ? visibleKey.split(",") : []),
+    [allImages, selectedVariant, visibleKey]
+  );
 
   // Aktywne zdjęcie pamiętamy RAZEM z wariantem: zmiana wariantu wraca do
   // pierwszego zdjęcia (= zdjęcia wariantu) bez przemontowania komponentu.

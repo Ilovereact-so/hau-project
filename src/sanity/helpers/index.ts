@@ -4,6 +4,8 @@ import { BanerVariants, GetSlugProduct, METHODS_QUERYResult } from "sanity.types
 import { collectionOrderClause, isCollectionSort, type CollectionSort } from "../lib/collectionRefs";
 import { client } from "../lib/client";
 import { sortForMenu, type MenuFields } from "../../lib/menuOrder";
+// Produkt, którego nie da się kupić (wszystko wyprzedane), jest dla klienta niewidoczny — lib/stock.ts.
+import { AVAILABLE_PRODUCT_GROQ, isProductAvailable } from "../../lib/stock";
 
 
 export const getShippingMethods = async (): Promise<METHODS_QUERYResult> => {
@@ -290,7 +292,9 @@ export const getProductsBySubCategory = async (subcategorySlug: string) => {
         subcategorySlug,
       },
     });
-    return products?.data || [];
+    // Wyprzedane (nic do kupienia) nie pokazują się klientowi. Filtr w JS, bo
+    // `defineQuery` musi zostać stałym tekstem (typegen) — ta sama reguła co GROQ.
+    return (products?.data || []).filter((product) => isProductAvailable(product));
   } catch (error) {
     console.error("Erroor fetching products by subcategory:", error);
     return [];
@@ -367,7 +371,7 @@ export const getCategoryBySlug = async (slug: string): Promise<CategoryDetails |
  * podkategorię, której rodzicem jest ta kategoria.
  */
 export const getProductsByCategory = async (categoryId: string): Promise<GetSlugProduct[]> => {
-  const QUERY = `*[_type == "product" && (category._ref == $id || type->parent._ref == $id)] | order(lower(title) asc) [0...1000] ${LISTING_PROJECTION}`;
+  const QUERY = `*[_type == "product" && ${AVAILABLE_PRODUCT_GROQ} && (category._ref == $id || type->parent._ref == $id)] | order(lower(title) asc) [0...1000] ${LISTING_PROJECTION}`;
   try {
     const res = await sanityFetch({ query: QUERY, params: { id: categoryId } });
     return (res?.data as GetSlugProduct[]) || [];
@@ -380,7 +384,7 @@ export const getProductsByCategory = async (categoryId: string): Promise<GetSlug
 /** Produkty z aktywną promocją (karuzela „Produkty w promocji”). */
 export const getPromotedProducts = async (limit = 12, excludeId?: string): Promise<GetSlugProduct[]> => {
   const safeLimit = Math.max(1, Math.min(24, Math.floor(limit)));
-  const QUERY = `*[_type == "product" && _id != $exclude && ${ACTIVE_PROMOTION_FILTER}] | order(_updatedAt desc) [0...${safeLimit * 2}] ${LISTING_PROJECTION}`;
+  const QUERY = `*[_type == "product" && ${AVAILABLE_PRODUCT_GROQ} && _id != $exclude && ${ACTIVE_PROMOTION_FILTER}] | order(_updatedAt desc) [0...${safeLimit * 2}] ${LISTING_PROJECTION}`;
   try {
     const res = await sanityFetch({ query: QUERY, params: { exclude: excludeId ?? "" } });
     return (res?.data as GetSlugProduct[]) || [];
@@ -393,7 +397,7 @@ export const getPromotedProducts = async (limit = 12, excludeId?: string): Promi
 /** Inne produkty z tej samej podkategorii (zapas, gdy nic nie jest w promocji). */
 export const getRelatedProducts = async (subcategoryId: string, excludeId: string, limit = 12): Promise<GetSlugProduct[]> => {
   const safeLimit = Math.max(1, Math.min(24, Math.floor(limit)));
-  const QUERY = `*[_type == "product" && type._ref == $sub && _id != $exclude] | order(_updatedAt desc) [0...${safeLimit}] ${LISTING_PROJECTION}`;
+  const QUERY = `*[_type == "product" && ${AVAILABLE_PRODUCT_GROQ} && type._ref == $sub && _id != $exclude] | order(_updatedAt desc) [0...${safeLimit}] ${LISTING_PROJECTION}`;
   try {
     const res = await sanityFetch({ query: QUERY, params: { sub: subcategoryId, exclude: excludeId } });
     return (res?.data as GetSlugProduct[]) || [];
@@ -414,7 +418,7 @@ export const getProductsBySearch = async (query: string): Promise<GetSlugProduct
   if (!ids.length) return [];
   try {
     const res = await sanityFetch({
-      query: `*[_type == "product" && _id in $ids] ${LISTING_PROJECTION}`,
+      query: `*[_type == "product" && ${AVAILABLE_PRODUCT_GROQ} && _id in $ids] ${LISTING_PROJECTION}`,
       params: { ids },
     });
     const products = (res?.data as GetSlugProduct[]) || [];
@@ -710,8 +714,10 @@ export const getGuideBySlug = async (slug: string): Promise<Guide | null> => {
           price,
           "variants": variants[]{ _key, price },
           promotion,
-          "imageUrl": images[0].asset->url
-        })[defined(_id) && defined(slug)]
+          "imageUrl": images[0].asset->url,
+          // Wyprzedane (nic do kupienia) nie pokazują się w poradniku — lib/stock.ts.
+          "available": ${AVAILABLE_PRODUCT_GROQ}
+        })[defined(_id) && defined(slug) && available]
       }
     }
   }`;
@@ -775,8 +781,8 @@ const COLLECTION_FIELDS = `
   "slug": slug.current,
   description,
   "image": imageWithAlt,
-  "productCount": count(*[_type == "product" && ^._id in collections[]._ref]),
-  "coverProductImage": *[_type == "product" && ^._id in collections[]._ref && defined(images[0].asset)] | order(_createdAt desc)[0].images[0]
+  "productCount": count(*[_type == "product" && ${AVAILABLE_PRODUCT_GROQ} && ^._id in collections[]._ref]),
+  "coverProductImage": *[_type == "product" && ${AVAILABLE_PRODUCT_GROQ} && ^._id in collections[]._ref && defined(images[0].asset)] | order(_createdAt desc)[0].images[0]
 `;
 
 // Ta sama projekcja co PRODUCT_BY_SUBCATEGORY_QUERY — kafelki listingu
@@ -829,7 +835,7 @@ export const getCollectionBySlug = async (
 
   const sort: CollectionSort = sortOverride ?? (isCollectionSort(collection.sort) ? collection.sort : "newest");
   const products = await sanityFetch({
-    query: `*[_type == "product" && $id in collections[]._ref] | ${collectionOrderClause(sort)} [0...500] ${COLLECTION_PRODUCT_PROJECTION}`,
+    query: `*[_type == "product" && ${AVAILABLE_PRODUCT_GROQ} && $id in collections[]._ref] | ${collectionOrderClause(sort)} [0...500] ${COLLECTION_PRODUCT_PROJECTION}`,
     params: { id: collection._id },
   });
 
@@ -863,10 +869,10 @@ const EMPTY_SITEMAP: SitemapData = {
 
 export const getSitemapData = async (): Promise<SitemapData> => {
   const QUERY = `{
-    "products": *[_type == "product" && defined(slug.current) && defined(price)]{ "slug": slug.current, "updatedAt": _updatedAt },
+    "products": *[_type == "product" && ${AVAILABLE_PRODUCT_GROQ} && defined(slug.current) && defined(price)]{ "slug": slug.current, "updatedAt": _updatedAt },
     "categories": *[_type == "category" && defined(slug.current)]{ "slug": slug.current, "updatedAt": _updatedAt },
     "subcategories": *[_type == "subcategory" && defined(slug.current)]{ "slug": slug.current, "updatedAt": _updatedAt },
-    "collections": *[_type == "collection" && defined(slug.current) && count(*[_type == "product" && ^._id in collections[]._ref]) > 0]{ "slug": slug.current, "updatedAt": _updatedAt },
+    "collections": *[_type == "collection" && defined(slug.current) && count(*[_type == "product" && ${AVAILABLE_PRODUCT_GROQ} && ^._id in collections[]._ref]) > 0]{ "slug": slug.current, "updatedAt": _updatedAt },
     "guides": *[_type == "guide" && defined(slug.current) && publishedAt <= now()]{ "slug": slug.current, "updatedAt": _updatedAt },
     "helpDocuments": *[_type == "helpDocument" && defined(slug.current)]{ "slug": slug.current, "updatedAt": coalesce(updatedAt, _updatedAt) }
   }`

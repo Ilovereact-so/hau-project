@@ -9,6 +9,7 @@ import { sanitizeRichText } from '@/lib/richText'
 import { EMAIL_LOGO_PATH } from '@/lib/emailLayout'
 import { SELLER, SITE_URL, absoluteUrl } from '@/lib/site'
 import { listingPrice } from '@/lib/productSort'
+import { AVAILABLE_PRODUCT_GROQ } from '@/lib/stock'
 import { sanityClient } from '@/sanity/sanityClient.server'
 import { urlFor } from '@/sanity/lib/image'
 import { primaryImageForVariant } from '@/lib/variantImages'
@@ -281,7 +282,8 @@ export async function deleteCampaign(id: string) {
 
 // ─── składanie maila ─────────────────────────────────────────────────────────
 
-const PRODUCTS_QUERY = `*[_type == "product" && _id in $ids && defined(slug.current)]{
+// Wyprzedane produkty nie trafiają do maila (link prowadziłby do 404) — lib/stock.ts.
+const PRODUCTS_QUERY = `*[_type == "product" && ${AVAILABLE_PRODUCT_GROQ} && _id in $ids && defined(slug.current)]{
   _id, title, "slug": slug.current, price, promotion, images,
   variants[]{ _key, price, stock }
 }`

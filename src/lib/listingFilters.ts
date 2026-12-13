@@ -1,5 +1,6 @@
 import { effectivePrice } from '@/lib/omnibus'
 import type { ProductPromotion } from '@/lib/promotion'
+import { visibleVariants } from '@/lib/stock'
 
 /*
  * Filtrowanie listingów (subkategoria, kategoria, wyszukiwarka) — jedno
@@ -37,11 +38,13 @@ type FilterRef = { _ref?: string | null } | null | undefined
 export type FilterableProduct = {
   _id: string
   price?: number | null
+  stock?: number | null
   promotion?: ProductPromotion | null
   filterValues?: Array<{ filter?: FilterRef; slug?: { current?: string | null } | null } | null> | null
   variants?: Array<{
     _key?: string | null
     price?: number | null
+    stock?: number | null
     optionValues?: Array<{
       name?: { key?: string | null } | null
       value?: { slug?: { current?: string | null } | null } | null
@@ -123,7 +126,8 @@ export function filterListingProducts<T extends FilterableProduct>(
   }
 
   for (const product of products) {
-    const variants = (product.variants ?? []).filter((variant) => variant?._key)
+    // Wyprzedane warianty są dla klienta niewidoczne — nie łapią się na filtry (lib/stock.ts).
+    const variants = visibleVariants(product)
     if (!variants.length) {
       if (!inRange(effectivePrice(product, null, now), params.priceMin, params.priceMax)) continue
       if (optionEntries.every(([key, slugs]) => matchesParameter(product, key, slugs))) result.push(product)

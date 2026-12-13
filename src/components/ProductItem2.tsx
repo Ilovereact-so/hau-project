@@ -11,15 +11,17 @@ import { WishlistButton } from './WishlistButton'
 import ProductRatingBadge from './reviews/ProductRatingBadge'
 import AddToCartButton from './AddToCardButton'
 import { productHref } from '@/lib/productHref'
+import { firstVisibleVariantKey } from '@/lib/stock'
 
 
 const ProductItem2 = memo(function ProductItem2({ product }: { product: GetSlugProduct }) {
-  const variant = product?.variants?.[0]?._key ? product?.variants?.[0]?._key : "";
+  // Domyślny wariant kafelka = pierwszy dostępny (wyprzedane są dla klienta ukryte).
+  const variant = firstVisibleVariantKey(product) ?? "";
   const priceState = useProductPrice(product, variant || null)
   return (
     <div className='relative w-max flex flex-col justify-between h-fit rounded-[20px] max-md:bg-[#ededed]'>
       {product?.images && 
-        <Link href={productHref(product?.slug?.current, product?.variants?.[0]?._key)} className='' >
+        <Link href={productHref(product?.slug?.current, variant)} className='' >
           <div className='max-sm:w-[230px] flex justify-center max-sm:rounded-[20px] max-lg:w-[280px] max-2.5xl:w-[calc((100vw-156px)/3.6))] w-[calc((100vw-156px)/5))] 4xl:w-[calc((1900px-156px)/5))] max-sm:h-[150px] max-lg:h-[calc((100vw-156px)/3.5))] max-2.5xl:h-[230px] h-[250px] 4xl:h-[calc((1900px-156px)/5))]] brightness-93 overflow-hidden'>
             <Image src={urlFor(product?.images[0]).url()} alt={String(product?.title)} width={400} height={400}  className='h-full w-auto scale-[1.4] max-sm:mt-3'/>
           </div>
@@ -36,7 +38,7 @@ const ProductItem2 = memo(function ProductItem2({ product }: { product: GetSlugP
         {/* <p className='mb-1 text-[#6C6C6C] sm:text-[14px] text-[12px] line-clamp-1'>{product.type?.title}</p> */}
         <ProductRatingBadge
           productId={product._id}
-          href={productHref(product?.slug?.current, product?.variants?.[0]?._key, 'opinie')}
+          href={productHref(product?.slug?.current, variant, 'opinie')}
           className='sm:my-3 my-1'
         />
         <OmnibusNote
